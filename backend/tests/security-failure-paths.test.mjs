@@ -170,7 +170,9 @@ test('Storage policy matrix: path shape, ownership, no overwrite, delete rules, 
   assert.equal((await as('authenticated', alice, () => q("update storage.objects set name=name||'x' where name=$1 returning id", [photo]))).rows.length, 0);
   await submit(alice, id, photo);
   assert.equal(await visible(bob, photo), 1, 'committed report photos are community-visible to signed-in users');
-  assert.equal(await visible(outsider, photo), 1);
+  // CP-61: an official of another barangay is not a community viewer of that place; the photo follows the report's visibility.
+  assert.equal(await visible(outsider, photo), 0, 'an out-of-scope official cannot see the photo');
+  assert.equal(await visible(official, photo), 1, 'the in-scope official can');
   assert.equal((await as('authenticated', alice, () => q('delete from storage.objects where name=$1 returning id', [photo]))).rows.length, 0, 'a referenced photo cannot be deleted');
   assert.equal(await count('select * from storage.objects where name=$1', [photo]), 1);
   // anonymous cannot see anything
