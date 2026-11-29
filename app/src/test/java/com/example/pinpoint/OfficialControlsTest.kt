@@ -39,3 +39,19 @@ class OfficialControlsTest {
         assertEquals(listOf("Resolved", "Under Review"), allowedStatuses("Resolved"))
     }
 }
+
+
+/** CP-60: the owner may edit or withdraw only an untouched, submitted report. */
+class OwnerEditRuleTest {
+    private fun report(status: String = "Pending", votes: Int = 0, priority: String = "Low", owner: String = "me", pending: Boolean = false) =
+        Report(id = "r", ownerId = owner, status = status, voteCount = votes, priority = priority, pendingSync = pending)
+
+    @Test fun untouchedOwnReportCanBeChanged() = assertTrue(report().canBeChangedBy("me"))
+    @Test fun anotherAccountOrSignedOutCannot() { assertFalse(report().canBeChangedBy("you")); assertFalse(report().canBeChangedBy(null)) }
+    @Test fun reviewedVotedOrPrioritisedReportsAreLocked() {
+        assertFalse(report(status = "Under Review").canBeChangedBy("me"))
+        assertFalse(report(votes = 1).canBeChangedBy("me"))
+        assertFalse(report(priority = "Medium").canBeChangedBy("me"))
+    }
+    @Test fun unsentReportsUseTheLocalEditPathInstead() = assertFalse(report(pending = true).canBeChangedBy("me"))
+}

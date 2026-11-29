@@ -25,7 +25,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.pinpoint.data.BATANGAS_CITIES
+import com.example.pinpoint.data.CATEGORIES
 import com.example.pinpoint.data.Report
+import com.example.pinpoint.data.ReportDraft
 import com.example.pinpoint.data.StatusChange
 import com.example.pinpoint.data.UiText
 import com.example.pinpoint.ui.theme.*
@@ -45,7 +48,11 @@ fun ReportDetailsScreen(
     onVote: () -> Unit,
     canReadOriginal: Boolean,
     onShowOriginal: (String) -> Unit,
-    history: List<StatusChange>
+    history: List<StatusChange>,
+    /** True only while the viewer owns the report and it is untouched (see Report.canBeChangedBy). */
+    canModify: Boolean = false,
+    onEdit: (ReportDraft) -> Unit = {},
+    onWithdraw: () -> Unit = {}
 ) {
     var showFullPhoto by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     if (showFullPhoto && photo != null) FullPhotoViewer(photo) { showFullPhoto = false }
@@ -292,6 +299,49 @@ fun ReportDetailsScreen(
                         }
                     }
 
+                    // Owner: fix a typo or take the report back while nobody has acted on it
+                    if (canModify) {
+                        var editing by remember(report.id) { mutableStateOf(false) }
+                        var confirmWithdraw by remember(report.id) { mutableStateOf(false) }
+                        if (editing) EditReportDialog(report, busy, onDismiss = { editing = false }, onSave = { editing = false; onEdit(it) })
+                        if (confirmWithdraw) AlertDialog(
+                            onDismissRequest = { confirmWithdraw = false },
+                            containerColor = White,
+                            shape = RoundedCornerShape(24.dp),
+                            title = { Text("Withdraw this report?", fontWeight = FontWeight.Bold) },
+                            text = { Text("It will disappear from the feed and map for everyone. This cannot be undone, and you cannot withdraw it after an official reviews it or someone votes on it.") },
+                            confirmButton = {
+                                Button(
+                                    onClick = { confirmWithdraw = false; onWithdraw() },
+                                    colors = ButtonDefaults.buttonColors(containerColor = AlertRed, contentColor = White),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) { Text("Withdraw report") }
+                            },
+                            dismissButton = { TextButton(onClick = { confirmWithdraw = false }) { Text("Keep report") } }
+                        )
+                        SectionSurfaceCard {
+                            Text("Your report", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Black)
+                            Text(
+                                "You can fix a mistake or withdraw it until an official reviews it or someone votes on it.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MutedText
+                            )
+                            OutlinedButton(
+                                onClick = { editing = true },
+                                enabled = !busy,
+                                modifier = Modifier.fillMaxWidth().height(50.dp),
+                                shape = RoundedCornerShape(14.dp)
+                            ) { Text("Edit report", fontWeight = FontWeight.Bold, color = Black) }
+                            OutlinedButton(
+                                onClick = { confirmWithdraw = true },
+                                enabled = !busy,
+                                modifier = Modifier.fillMaxWidth().height(50.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, AlertRed)
+                            ) { Text("Withdraw report", fontWeight = FontWeight.Bold, color = AlertRed) }
+                        }
+                    }
+
                     // Assigned Barangay Official Controls
                     if (official && !report.pendingSync) {
                         var status by remember(report.id, report.status) { mutableStateOf(report.status) }
@@ -349,4 +399,44 @@ private fun ChoiceMenu(label: String, selected: String, values: List<String>, on
             }
         }
     }
+}
+
+@Composable
+private fun EditReportDialog(report: Report, busy: Boolean, onDismiss: () -> Unit, onSave: (ReportDraft) -> Unit) {
+    var category by remember(report.id) { mutableStateOf(report.category) }
+    var city by remember(report.id) { mutableStateOf(report.city) }
+    var desc by remember(report.id) { mutableStateOf(report.description) }
+    var loc by remember(report.id) { mutableStateOf(report.location) }
+    var brgy by remember(report.id) { mutableStateOf(report.barangay) }
+    var err by remember(report.id) { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = White,
+        shape = RoundedCornerShape(24.dp),
+        title = { Text("Edit report", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChoiceMenu("Category", category, CATEGORIES) { category = it }
+                ChoiceMenu("City", city, BATANGAS_CITIES) { city = it }
+                OutlinedTextField(desc, { desc = it }, label = { Text("Description") }, minLines = 3, shape = RoundedCornerShape(14.dp), colors = pinPointFieldColors())
+                OutlinedTextField(loc, { loc = it }, label = { Text("Location") }, singleLine = true, shape = RoundedCornerShape(14.dp), colors = pinPointFieldColors())
+                OutlinedTextField(brgy, { brgy = it }, label = { Text("Barangay") }, singleLine = true, shape = RoundedCornerShape(14.dp), colors = pinPointFieldColors())
+                err?.let { Text(it, color = AlertRed, style = MaterialTheme.typography.bodySmall) }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = !busy,
+                onClick = {
+                    try {
+                        val updated = ReportDraft(category, desc, loc, brgy, report.latitude, report.longitude, city)
+                        updated.validate()
+                        onSave(updated)
+                    } catch (e: IllegalArgumentException) { err = e.message }
+                },
+                shape = RoundedCornerShape(12.dp)
+            ) { Text("Save changes") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
 }

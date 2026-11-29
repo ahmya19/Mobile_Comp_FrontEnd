@@ -73,6 +73,10 @@ data class Report(
     val city: String = DEFAULT_CITY
 ) {
     val title: String get() = description.lineSequence().firstOrNull().orEmpty().take(80)
+
+    /** Mirrors the server rule (private.report_is_untouched): Pending, no votes, no official priority (priority stays Low). */
+    fun canBeChangedBy(userId: String?): Boolean =
+        userId != null && ownerId == userId && !pendingSync && status == "Pending" && voteCount == 0 && priority == "Low"
 }
 
 data class ReportDraft(
