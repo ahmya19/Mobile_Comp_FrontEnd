@@ -127,20 +127,7 @@ fun PasswordRecoveryScreen(
                 Text("Enter the code sent to $email, then choose a new password.", style = MaterialTheme.typography.bodyMedium, color = MutedText)
             }
 
-            val codeFocus = remember { FocusRequester() }
-            OtpDigitBoxes(code, Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { codeFocus.requestFocus() })
-
-            OutlinedTextField(
-                value = code,
-                onValueChange = { value -> code = value.filter { it in '0'..'9' }.take(6) },
-                label = { Text("Verification code") },
-                enabled = !busy,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                modifier = Modifier.fillMaxWidth().focusRequester(codeFocus),
-                shape = RoundedCornerShape(14.dp),
-                colors = pinPointFieldColors()
-            )
+            OtpCodeInput(code, { code = it }, "Verification code", enabled = !busy)
             OutlinedTextField(
                 value = newPassword,
                 onValueChange = { newPassword = it },
