@@ -368,7 +368,7 @@
    "check": null,
    "roles": "{authenticated}",
    "table": "public.report_history",
-   "using": "true",
+   "using": "report_id_in_my_scope(report_id)",
    "command": "SELECT"
   },
   {
@@ -384,7 +384,7 @@
    "check": null,
    "roles": "{authenticated}",
    "table": "public.reports",
-   "using": "(withdrawn_at IS NULL)",
+   "using": "((withdrawn_at IS NULL) AND report_in_my_scope(city, barangay))",
    "command": "SELECT"
   },
   {
@@ -678,6 +678,38 @@
    "language": "sql",
    "signature": "public.remove_invalid_push_token(p_token text)",
    "volatility": "v",
+   "public_execute": false,
+   "security_definer": true
+  },
+  {
+   "config": [
+    "search_path=\"\""
+   ],
+   "execute": {
+    "anon": false,
+    "service_role": true,
+    "authenticated": true
+   },
+   "returns": "boolean",
+   "language": "sql",
+   "signature": "public.report_id_in_my_scope(p_report_id uuid)",
+   "volatility": "s",
+   "public_execute": false,
+   "security_definer": true
+  },
+  {
+   "config": [
+    "search_path=\"\""
+   ],
+   "execute": {
+    "anon": false,
+    "service_role": true,
+    "authenticated": true
+   },
+   "returns": "boolean",
+   "language": "sql",
+   "signature": "public.report_in_my_scope(p_city text, p_barangay text)",
+   "volatility": "s",
    "public_execute": false,
    "security_definer": true
   },

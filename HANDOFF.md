@@ -4,6 +4,10 @@ Start here for ownership and current project state. Details: [backend/README.md]
 
 **Budget rule: Supabase Free and free Firebase FCM only. Never enable Blaze or attach billing.**
 
+## CP-61 — November 30 (newest)
+
+Official accounts see only reports in their own (city, barangay); migration `202611300015_official_scope.sql` is applied to the live project (drift 0). Server-side only, so no new APK. Hosted instrumentation suites that assumed an official sees every report need their expected counts updated before the next hosted run. See backend/CP61_OFFICIAL_SCOPE.md.
+
 ## CP-58 — November 29 (newest)
 
 Motion polish on branch `feat/cp58-motion` (PR open, unmerged): see backend/CP58_MOTION.md. App-only, no backend change, no new dependency. Not yet in any shared APK.
