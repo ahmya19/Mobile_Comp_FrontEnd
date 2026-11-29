@@ -369,7 +369,7 @@ private fun OnboardingDarkStage(page: Int) {
                 else -> {
                     OnboardingPill("3+ votes · Med", Amber, Black, Modifier.align(Alignment.TopStart), icon = Icons.Filled.ThumbUp)
                     OnboardingPill("Live push alert", White, Black, Modifier.align(Alignment.TopEnd).offset(y = 26.dp), icon = Icons.Filled.Notifications)
-                    OnboardingPill("Alangilan map", SkyTint, SkyText, Modifier.align(Alignment.BottomStart), icon = Icons.Filled.LocationOn)
+                    OnboardingPill("Batangas map", SkyTint, SkyText, Modifier.align(Alignment.BottomStart), icon = Icons.Filled.LocationOn)
                     OnboardingPill("Verified log", GreenTint, ResolvedGreen, Modifier.align(Alignment.BottomEnd), leadingCheck = true)
                 }
             }
@@ -478,7 +478,7 @@ fun PermissionPrimerScreen(
             iconBg = Violet,
             iconTint = White,
             title = "Location access",
-            description = "Pin issues accurately in Alangilan and view nearby community reports.",
+            description = "Pin issues accurately anywhere in Batangas and view nearby community reports.",
             actionLabel = if (hasLocation) "Location enabled" else "Allow while using the app",
             granted = hasLocation,
             onClick = {

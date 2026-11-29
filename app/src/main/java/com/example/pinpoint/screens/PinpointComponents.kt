@@ -19,6 +19,11 @@ import androidx.compose.material.icons.filled.Water
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -318,16 +323,47 @@ fun ReportProgressTimeline(status: String, modifier: Modifier = Modifier, darkCa
     }
 }
 
+/**
+ * Six-digit code entry: the boxes ARE the input (no separate text bar). Tapping any box opens the number keypad.
+ * [description] is the accessibility name and the handle tests use, since there is no visible label.
+ */
+@Composable
+fun OtpCodeInput(
+    code: String,
+    onCodeChange: (String) -> Unit,
+    description: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    autoFocus: Boolean = true
+) {
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val focused = remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (autoFocus) androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    androidx.compose.foundation.text.BasicTextField(
+        value = code,
+        onValueChange = { value -> onCodeChange(value.filter { it in '0'..'9' }.take(6)) },
+        enabled = enabled,
+        singleLine = true,
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
+        modifier = modifier
+            .fillMaxWidth()
+            .focusRequester(focus)
+            .onFocusChanged { focused.value = it.isFocused }
+            .semantics { contentDescription = description },
+        decorationBox = { OtpDigitBoxes(code, showActive = focused.value) }
+    )
+}
+
 /** Visual 6-box OTP digit display matching Board 1.6. */
 @Composable
-fun OtpDigitBoxes(code: String, modifier: Modifier = Modifier) {
+fun OtpDigitBoxes(code: String, modifier: Modifier = Modifier, showActive: Boolean = true) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         repeat(6) { idx ->
             val ch = code.getOrNull(idx)?.toString().orEmpty()
-            val isNext = idx == code.length.coerceAtMost(5)
+            val isNext = showActive && idx == code.length.coerceAtMost(5)
             Box(
                 modifier = Modifier
                     .weight(1f)

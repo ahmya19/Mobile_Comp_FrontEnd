@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { alice, bob, official, platformExtensions, readMigration, migrationFiles, createReplayDb, roleRunner } from './support/replay.mjs';
 
 /*
- * Replays ALL twelve supabase/migrations files, in order, from an empty database and checks the FINAL state
+ * Replays ALL thirteen supabase/migrations files, in order, from an empty database and checks the FINAL state
  * (several migrations are superseded later: 006 -> 008 dispatcher, 006 finish_push, 009 claim_push_batch).
  * The shared harness (tests/support/replay.mjs) documents what the platform stubs do and do not prove.
  * This is NOT a fresh hosted restore. See backend/MIGRATION_REPLAY_VALIDATION.md.
@@ -33,12 +33,12 @@ async function pendingNotification(owner = alice, status = 'Under Review') {
   return { reportId: id, ...(await one('select n.id notification_id from public.notifications n where n.report_id=$1', [id])) };
 }
 
-test('inventory: exactly twelve migrations, ordered, each atomic, each contributing its objects', async () => {
+test('inventory: exactly thirteen migrations, ordered, each atomic, each contributing its objects', async () => {
   assert.deepEqual(files, [
     '202611210001_pinpoint.sql', '202611210002_delivery.sql', '202611210003_indexes.sql', '202611210004_originals.sql',
     '202611210005_push_retries.sql', '202611210006_push_dispatch.sql', '202611210007_dispatch_acl.sql',
     '202611210008_dispatch_nonce.sql', '202611210009_push_recipient.sql', '202611230010_priority_only_status_policy.sql', '202611230011_alangilan_jurisdiction.sql',
-    '202611270012_profile_contact_location.sql']);
+    '202611270012_profile_contact_location.sql', '202611290013_batangas_province_scope.sql']);
   for (const name of files) {
     const sql = (await readMigration(name)).replace(/^(--[^\n]*\n)+/, '').trim();
     assert.ok(/^begin;/i.test(sql) && /commit;\s*$/i.test(sql), `${name} must be one transaction so a failure leaves no partial state`);
@@ -49,7 +49,7 @@ test('inventory: exactly twelve migrations, ordered, each atomic, each contribut
   const fn = async (sig) => (await one('select to_regprocedure($1) is not null as ok', [sig])).ok;
   // 001
   for (const table of ['public.profiles', 'public.reports', 'public.report_history', 'public.notifications', 'public.devices', 'public.report_votes', 'private.officials', 'private.push_outbox', 'private.sms_receipts']) assert.ok(await exists(table), `001 ${table}`);
-  for (const sig of ['public.submit_report(uuid,text,text,text,text,double precision,double precision,text)', 'public.update_report_status(uuid,text,text)', 'public.vote_report(uuid,boolean)', 'public.register_device(uuid,text)']) assert.ok(await fn(sig), `001 ${sig}`);
+  for (const sig of ['public.submit_report(uuid,text,text,text,text,double precision,double precision,text,text)', 'public.update_report_status(uuid,text,text)', 'public.vote_report(uuid,boolean)', 'public.register_device(uuid,text)']) assert.ok(await fn(sig), `001 ${sig}`);
   assert.equal((await one("select count(*)::int n from storage.buckets where id='report-images'")).n, 1);
   // 002
   assert.ok(await exists('private.barangays')); assert.ok(await fn('public.ingest_sms_report(text,text,text,text,text,text)')); assert.ok(await fn('public.claim_push_batch(uuid)'));
@@ -69,6 +69,9 @@ test('inventory: exactly twelve migrations, ordered, each atomic, each contribut
   assert.match((await one("select prosrc from pg_proc where oid='public.update_report_status(uuid,text,text)'::regprocedure")).prosrc, /status_changed/);
   // 009
   assert.match((await one("select prosrc from pg_proc where oid='public.claim_push_batch(uuid)'::regprocedure")).prosrc, /'user_id'/);
+  // 013 (CP-57 province scope: city on reports, officials and SMS areas)
+  assert.equal((await one("select count(*)::int n from information_schema.columns where table_schema in ('public','private') and column_name='city' and table_name in ('reports','officials','barangays')")).n, 3);
+  assert.equal((await one("select count(*)::int n from private.barangays where city=name")).n, 34, '34 local governments are approved SMS areas');
   // 012 (CP-56 profile contact number and location)
   assert.ok(await fn('public.save_profile_details(text,text)'));
   assert.equal((await one("select count(*)::int n from information_schema.columns where table_schema='public' and table_name='profiles' and column_name in ('contact_number','home_location')")).n, 2);
@@ -85,7 +88,7 @@ test('final catalog (tables, columns, constraints, RLS, indexes, functions, gran
 
 test('grant matrix after replay: client RPCs, service-only RPCs, private objects and direct table writes', async () => {
   const exec = async (sig, role) => (await one('select has_function_privilege($1,$2::regprocedure,\'execute\') ok', [role, sig])).ok;
-  const clientRpcs = ['public.my_profile()', 'public.save_profile(text)', 'public.save_profile_details(text,text)', 'public.submit_report(uuid,text,text,text,text,double precision,double precision,text)',
+  const clientRpcs = ['public.my_profile()', 'public.save_profile(text)', 'public.save_profile_details(text,text)', 'public.submit_report(uuid,text,text,text,text,double precision,double precision,text,text)',
     'public.update_report_status(uuid,text,text)', 'public.vote_report(uuid,boolean)', 'public.register_device(uuid,text)', 'public.remove_device(uuid)',
     'public.mark_notification_read(uuid)', 'public.attach_original(uuid)', 'public.can_read_original(text)', 'public.pending_push_reports()'];
   const serviceOnly = ['public.ingest_sms_report(text,text,text,text,text,text)', 'public.claim_push_batch(uuid)', 'public.finish_push(uuid,uuid,text)',
@@ -323,10 +326,12 @@ test('approved policy: ordinary roles still cannot use the priority path (citize
   assert.deepEqual(await one('select official_priority,updated_at from public.reports where id=$1', [id]), before, 'rejected calls change nothing');
 });
 
-test('approved jurisdiction: only Alangilan is configured, SMS routes to its approximate centroid, anything else fails closed', async () => {
+test('approved SMS areas (CP-57): Alangilan plus the 34 Batangas local governments, SMS routes to the approximate centroid, anything else fails closed', async () => {
   await reset();
   const rows = (await q('select name,latitude,longitude from private.barangays order by name')).rows;
-  assert.deepEqual(rows, [{ name: 'Alangilan', latitude: 13.7819, longitude: 121.0671 }], 'the simulation barangays are gone and nothing else is configured');
+  assert.equal(rows.length, 35, 'Alangilan and the 34 local governments of Batangas province; the simulation barangays are gone');
+  assert.deepEqual(rows.find(r => r.name === 'Alangilan'), { name: 'Alangilan', latitude: 13.7819, longitude: 121.0671 });
+  assert.ok(rows.every(r => r.latitude > 13.5 && r.latitude < 14.3 && r.longitude > 120.4 && r.longitude < 121.6), 'every centre lies inside Batangas province');
   const hash = (n) => n.repeat(64).slice(0, 64);
   const ingest = (msg, barangay, h) => as('service_role', null, () => q('select public.ingest_sms_report($1,$2,$3,$4,$5,$6) id', ['gateway-1', msg, h, 'Garbage', 'Overflowing bin', barangay]));
   const id = (await ingest('m1', ' alangilan ', hash('a'))).rows[0].id;
@@ -343,7 +348,7 @@ test('approved jurisdiction: the migration touches no report, history or receipt
   const before = await one("select md5(coalesce(string_agg(to_jsonb(r)::text,',' order by id),'')) d from public.reports r");
   await db.exec(await readMigration('202611230011_alangilan_jurisdiction.sql'));   // idempotent re-application
   assert.deepEqual(await one("select md5(coalesce(string_agg(to_jsonb(r)::text,',' order by id),'')) d from public.reports r"), before);
-  assert.equal((await one('select count(*)::int n from private.barangays')).n, 1);
+  assert.equal((await one('select count(*)::int n from private.barangays')).n, 35);
   // roles come only from private.officials, which the API roles cannot write, and metadata cannot elevate
   await assert.rejects(as('authenticated', alice, () => q("insert into private.officials(user_id,barangay) values($1,'Alangilan')", [alice])));
   await assert.rejects(as('authenticated', alice, () => q("update auth.users set raw_user_meta_data='{\"official\":true}' where id=$1", [alice])));
