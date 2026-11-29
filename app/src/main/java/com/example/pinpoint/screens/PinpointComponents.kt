@@ -1,6 +1,9 @@
 package com.example.pinpoint.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -257,6 +260,8 @@ fun ReportProgressTimeline(status: String, modifier: Modifier = Modifier, darkCa
     }
     val doneColor = Violet
     val inactiveTrack = if (darkCard) DarkTrack else SoftBorder
+    var reveal by remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { reveal = true }
     val activeText = if (darkCard) White else Black
     val mutedText = if (darkCard) DarkBarText else MutedText
 
@@ -272,6 +277,12 @@ fun ReportProgressTimeline(status: String, modifier: Modifier = Modifier, darkCa
             steps.forEachIndexed { index, _ ->
                 val done = index < activeIndex
                 val current = index == activeIndex
+                val stepColor by androidx.compose.animation.animateColorAsState(
+                    if (reveal && (done || current)) doneColor else inactiveTrack,
+                    androidx.compose.animation.core.tween(Motion.Medium, delayMillis = index * 90, easing = Motion.Standard), label = "step")
+                val lineColor by androidx.compose.animation.animateColorAsState(
+                    if (reveal && index < activeIndex) doneColor else inactiveTrack,
+                    androidx.compose.animation.core.tween(Motion.Medium, delayMillis = index * 90 + 60, easing = Motion.Standard), label = "line")
                 Box(
                     modifier = Modifier.size(if (current) 20.dp else 12.dp),
                     contentAlignment = Alignment.Center
@@ -288,7 +299,7 @@ fun ReportProgressTimeline(status: String, modifier: Modifier = Modifier, darkCa
                         modifier = Modifier
                             .size(if (current) 12.dp else 10.dp)
                             .clip(CircleShape)
-                            .background(if (done || current) doneColor else inactiveTrack)
+                            .background(stepColor)
                     )
                 }
                 if (index < steps.lastIndex) {
@@ -297,7 +308,7 @@ fun ReportProgressTimeline(status: String, modifier: Modifier = Modifier, darkCa
                             .weight(1f)
                             .height(3.5.dp)
                             .clip(RoundedCornerShape(999.dp))
-                            .background(if (index < activeIndex) doneColor else inactiveTrack)
+                            .background(lineColor)
                     )
                 }
             }
@@ -364,21 +375,25 @@ fun OtpDigitBoxes(code: String, modifier: Modifier = Modifier, showActive: Boole
         repeat(6) { idx ->
             val ch = code.getOrNull(idx)?.toString().orEmpty()
             val isNext = showActive && idx == code.length.coerceAtMost(5)
+            val fill by androidx.compose.animation.animateColorAsState(if (isNext) White else PinPointSurface, androidx.compose.animation.core.tween(Motion.Quick), label = "otpFill")
+            val edge by androidx.compose.animation.animateColorAsState(if (isNext) Violet else SoftBorder, androidx.compose.animation.core.tween(Motion.Quick), label = "otpEdge")
+            val pop by androidx.compose.animation.core.animateFloatAsState(if (ch.isEmpty()) 0.7f else 1f, androidx.compose.animation.core.tween(Motion.Short, easing = Motion.Decelerate), label = "otpDigit")
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .height(52.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (isNext) White else PinPointSurface)
+                    .background(fill)
                     .border(
                         width = if (isNext) 1.5.dp else 1.dp,
-                        color = if (isNext) Violet else SoftBorder,
+                        color = edge,
                         shape = RoundedCornerShape(14.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = ch,
+                    modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop },
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Black

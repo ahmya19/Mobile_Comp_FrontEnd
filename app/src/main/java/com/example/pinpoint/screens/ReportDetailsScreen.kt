@@ -1,6 +1,9 @@
 package com.example.pinpoint.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -226,13 +229,22 @@ fun ReportDetailsScreen(
                             }
                         }
                         if (!report.pendingSync && report.status !in listOf("Resolved", "Rejected")) {
+                            val pop = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
+                            var firstVoteFrame by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
+                            androidx.compose.runtime.LaunchedEffect(hasVoted) {
+                                if (firstVoteFrame) { firstVoteFrame = false } else {
+                                    pop.animateTo(1.04f, androidx.compose.animation.core.tween(Motion.Quick, easing = Motion.Standard))
+                                    pop.animateTo(1f, androidx.compose.animation.core.tween(Motion.Short, easing = Motion.Decelerate))
+                                }
+                            }
+                            val voteColor by androidx.compose.animation.animateColorAsState(if (hasVoted) InkCard else Violet, androidx.compose.animation.core.tween(Motion.Short), label = "vote")
                             Button(
                                 onClick = onVote,
                                 enabled = !busy,
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                modifier = Modifier.fillMaxWidth().height(48.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (hasVoted) InkCard else Violet,
+                                    containerColor = voteColor,
                                     contentColor = White
                                 )
                             ) {

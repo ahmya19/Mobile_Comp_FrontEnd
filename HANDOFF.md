@@ -4,7 +4,11 @@ Start here for ownership and current project state. Details: [backend/README.md]
 
 **Budget rule: Supabase Free and free Firebase FCM only. Never enable Blaze or attach billing.**
 
-## CP-57 — November 29 (newest)
+## CP-58 — November 29 (newest)
+
+Motion polish on branch `feat/cp58-motion` (PR open, unmerged): see backend/CP58_MOTION.md. App-only, no backend change, no new dependency. Not yet in any shared APK.
+
+## CP-57 — November 29
 
 Branch `feat/cp57-batangas-scope` (PR open): province-wide scope and boxes-only code entry. **Migration `202611290013_batangas_province_scope.sql` is NOT applied to the hosted project.** A new app build sends `p_city`, which the hosted `submit_report` does not have yet, so reports would fail: apply the migration first (guarded `db query -f`, never `db push`), then `python backend/scripts/catalog_drift.py` (expect 0 differences), then share the APK. Older app builds keep working after the migration (the city defaults to Batangas City).
 
