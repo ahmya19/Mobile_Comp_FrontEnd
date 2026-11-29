@@ -23,6 +23,13 @@ class UiTextTest {
         assertEquals("Confirm your email address first, then sign in.", friendly(BackendException(400, "email_not_confirmed", "Email not confirmed")))
     }
 
+    @Test fun lockedAndMissingReportAnswersAreShownEvenThoughPostgrestSendsHttp500() {
+        assertEquals("This report can no longer be changed because it has been reviewed or voted on.",
+            friendly(BackendException(500, "55000", "This report can no longer be changed because it has been reviewed or voted on")))
+        assertEquals("Report not found.", friendly(BackendException(500, "P0002", "Report not found")))
+        assertEquals("The server had a problem. Please try again shortly.", friendly(BackendException(500, "XX000", "internal error")))
+    }
+
     @Test fun serverValidationMessagesAreKeptButStripOfCodesAndClassNames() {
         assertEquals("Illegal status transition.", friendly(BackendException(400, "22023", "Illegal status transition")))
         assertEquals("The resource already exists.", friendly(BackendException(400, "HTTP_400", "The resource already exists")))

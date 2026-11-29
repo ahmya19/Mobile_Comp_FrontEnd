@@ -45,6 +45,9 @@ object UiText {
         return when {
             status == 401 || status == 403 || code.contains("JWT", true) -> "Your session expired or you don't have permission for that. Sign in again."
             status == 408 || status == 429 -> "The service is busy. Please wait a moment and try again."
+            // PostgREST reports these two SQLSTATEs as HTTP 500 even though they are deliberate answers from our functions
+            // ("Report not found", "can no longer be changed"); show the sentence instead of a misleading server-problem notice.
+            (code == "P0002" || code == "55000") && message.isNotBlank() && !looksTechnical(message) -> sentence(message)
             status != null && status >= 500 -> "The server had a problem. Please try again shortly."
             code.equals("email_not_confirmed", true) -> "Confirm your email address first, then sign in."
             code.equals("invalid_credentials", true) || message.contains("invalid login", true) -> "That email or password isn't right."
