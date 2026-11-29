@@ -297,7 +297,10 @@ fun AppNavigation(
                                 onVote = { model.vote(id) },
                                 canReadOriginal = state.user?.canManage(state.selectedReport) == true ||state.selectedReport?.ownerId == state.user?.id,
                                 onShowOriginal = model::showOriginal,
-                                history = state.statusHistory
+                                history = state.statusHistory,
+                                canModify = state.selectedReport?.canBeChangedBy(state.user?.id) == true,
+                                onEdit = { draft -> model.editSubmittedReport(id, draft) },
+                                onWithdraw = { model.withdrawSubmittedReport(id) { nav.popBackStack() } }
                             )
                         }
                         composable("map") {
