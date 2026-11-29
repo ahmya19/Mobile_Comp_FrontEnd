@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.pinpoint.data.BATANGAS_CITIES
 import com.example.pinpoint.data.SmsFormatHelper
 import com.example.pinpoint.ui.theme.*
 
@@ -36,10 +37,11 @@ import com.example.pinpoint.ui.theme.*
 fun SmsGuideScreen(onBackClick: () -> Unit) {
     val context = LocalContext.current
     var selectedCode by rememberSaveable { mutableStateOf("ROAD") }
+    var selectedArea by rememberSaveable { mutableStateOf("Alangilan") }
     var details by rememberSaveable { mutableStateOf("Large pothole near Alangilan barangay hall") }
     var feedback by remember { mutableStateOf<String?>(null) }
 
-    val formatted = SmsFormatHelper.buildMessage(selectedCode, "Alangilan", details)
+    val formatted = SmsFormatHelper.buildMessage(selectedCode, selectedArea, details)
     val septets = SmsFormatHelper.gsm7Septets(formatted)
     val cleanDetails = SmsFormatHelper.stripPinPrefix(details)
     val validSms = septets in 1..160 && cleanDetails.length >= 10
@@ -66,7 +68,7 @@ fun SmsGuideScreen(onBackClick: () -> Unit) {
                 }
                 Text("No internet? Report by text.", style = MaterialTheme.typography.headlineSmall, color = White, fontWeight = FontWeight.ExtraBold)
                 Text(
-                    "Send a basic report from any phone. No app or mobile data needed. SMS reports use Alangilan's barangay center point.",
+                    "Send a basic report from any phone. No app or mobile data needed. SMS reports use the center point of the area you name.",
                     style = MaterialTheme.typography.bodySmall,
                     color = DarkBarText
                 )
@@ -75,15 +77,15 @@ fun SmsGuideScreen(onBackClick: () -> Unit) {
 
         // 3 numbered step cards (PDF 8.5)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmsStepRow("1", "Write your message", "Use category, barangay (Alangilan), and a short description.")
+            SmsStepRow("1", "Write your message", "Use category, area (Alangilan or your city or municipality), and a short description.")
             SmsStepRow("2", "Send to the gateway number", "One 160-character text equals one report.")
-            SmsStepRow("3", "Track in PinPoint", "Once received, your report appears under Alangilan.")
+            SmsStepRow("3", "Track in PinPoint", "Once received, your report appears under that city or municipality.")
         }
 
         // Honest gateway status notice
         Surface(shape = RoundedCornerShape(14.dp), color = AmberTint) {
             Text(
-                "Gateway status: Fail-closed until the team's spare Android SMS gateway phone and SIM are active. Only Alangilan is supported.",
+                "Gateway status: Fail-closed until the team's spare Android SMS gateway phone and SIM are active. Areas in Batangas province are supported.",
                 style = MaterialTheme.typography.bodySmall,
                 color = AmberText,
                 modifier = Modifier.fillMaxWidth().padding(12.dp)
@@ -104,6 +106,9 @@ fun SmsGuideScreen(onBackClick: () -> Unit) {
                 )
             }
 
+            Text("AREA (APPROXIMATE CENTER POINT)", style = MaterialTheme.typography.labelSmall, color = MutedText, fontWeight = FontWeight.Bold)
+            AreaDropdown(label = "Area", value = selectedArea, options = listOf("Alangilan") + BATANGAS_CITIES) { selectedArea = it }
+
             Text("CATEGORY CODES", style = MaterialTheme.typography.labelSmall, color = MutedText, fontWeight = FontWeight.Bold)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(SmsFormatHelper.categoryCodes.values.toList()) { code ->
@@ -119,7 +124,7 @@ fun SmsGuideScreen(onBackClick: () -> Unit) {
                 value = details,
                 onValueChange = { details = it },
                 label = { Text("Short issue details (min 10 chars)") },
-                supportingText = { Text("${cleanDetails.length} characters. Type only the description; PinPoint adds \"PIN ${selectedCode};Alangilan;\" for you.") },
+                supportingText = { Text("${cleanDetails.length} characters. Type only the description; PinPoint adds \"PIN ${selectedCode};${selectedArea};\" for you.") },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
                 shape = RoundedCornerShape(14.dp),

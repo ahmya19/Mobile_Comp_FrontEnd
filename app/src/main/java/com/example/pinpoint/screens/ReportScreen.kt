@@ -39,7 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.pinpoint.data.CATEGORIES
+import com.example.pinpoint.data.BATANGAS_CITIES
 import com.example.pinpoint.data.CameraCaptureHelper
+import com.example.pinpoint.data.DEFAULT_CITY
 import com.example.pinpoint.data.Report
 import com.example.pinpoint.data.ReportDraft
 import com.example.pinpoint.data.SavedFormDraft
@@ -73,7 +75,7 @@ fun ReportScreen(
     onSubmitClick: (ReportDraft, Uri?, Boolean) -> Unit,
     initialCategory: String = "",
     savedDraft: SavedFormDraft? = null,
-    onSaveDraftClick: (String, String, String, String, String, String, Boolean, Uri?) -> Unit = { _, _, _, _, _, _, _, _ -> },
+    onSaveDraftClick: (String, String, String, String, String, String, Boolean, Uri?, String) -> Unit = { _, _, _, _, _, _, _, _, _ -> },
     onDiscardDraftClick: () -> Unit = {}
 ) {
     var category by rememberSaveable { mutableStateOf(initialCategory) }
@@ -82,6 +84,7 @@ fun ReportScreen(
     var location by rememberSaveable { mutableStateOf("") }
     var selectedImage by rememberSaveable { mutableStateOf<Uri?>(null) }
     var barangay by rememberSaveable { mutableStateOf("") }
+    var city by rememberSaveable { mutableStateOf(DEFAULT_CITY) }
     var latitude by rememberSaveable { mutableStateOf("") }
     var longitude by rememberSaveable { mutableStateOf("") }
     var validationError by remember { mutableStateOf<String?>(null) }
@@ -115,6 +118,7 @@ fun ReportScreen(
             description = savedDraft.description
             location = savedDraft.location
             barangay = savedDraft.barangay
+            city = savedDraft.city
             latitude = savedDraft.latitude
             longitude = savedDraft.longitude
             keepOriginal = savedDraft.keepOriginal
@@ -221,7 +225,7 @@ fun ReportScreen(
             trailing = {
                 TextButton(
                     onClick = {
-                        onSaveDraftClick(category, description, location, barangay, latitude, longitude, keepOriginal, selectedImage)
+                        onSaveDraftClick(category, description, location, barangay, latitude, longitude, keepOriginal, selectedImage, city)
                     },
                     enabled = !busy && (category.isNotBlank() || description.isNotBlank() || location.isNotBlank() || selectedImage != null)
                 ) {
@@ -513,11 +517,12 @@ fun ReportScreen(
                 shape = RoundedCornerShape(14.dp),
                 colors = pinPointFieldColors()
             )
+            AreaDropdown(label = "City / Municipality", value = city, options = BATANGAS_CITIES, enabled = !busy) { city = it }
             OutlinedTextField(
                 value = barangay,
                 onValueChange = { barangay = it },
                 label = { Text("Barangay") },
-                placeholder = { Text("Alangilan") },
+                placeholder = { Text("Your barangay, e.g. Alangilan") },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !busy,
                 singleLine = true,
@@ -612,7 +617,7 @@ fun ReportScreen(
                     require(longitude.isBlank() || longitude.toDoubleOrNull() != null) { "Longitude must be a number." }
                     val draft = ReportDraft(
                         category, description, location, barangay,
-                        latitude.toDoubleOrNull(), longitude.toDoubleOrNull()
+                        latitude.toDoubleOrNull(), longitude.toDoubleOrNull(), city
                     )
                     draft.validate()
                     validationError = null

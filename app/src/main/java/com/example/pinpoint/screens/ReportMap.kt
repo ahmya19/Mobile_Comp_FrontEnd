@@ -131,7 +131,7 @@ fun ReportMap(reports: List<Report>,modifier: Modifier=Modifier,
                 it.addLayer(CircleLayer(REPORT_LAYER,REPORT_SOURCE).withProperties(
                     circleColor(Expression.coalesce(Expression.get("pinColor"), Expression.literal("#7C4DCC"))),
                     circleRadius(9f),circleStrokeColor("#FFFFFF"),circleStrokeWidth(2f)))
-                map.cameraPosition=CameraPosition.Builder().target(LatLng(13.7565,121.0583)).zoom(13.0).build()
+                map.cameraPosition=CameraPosition.Builder().target(LatLng(13.9,121.05)).zoom(9.4).build()   // the whole province of Batangas until reports are framed
                 ready=map
             }
             map.addOnMapClickListener { coordinate ->
