@@ -6,7 +6,7 @@ Start here for ownership and current project state. Details: [backend/README.md]
 
 ## CP-57 — November 29 (newest)
 
-Branch `feat/cp57-batangas-scope` (PR open): province-wide scope and boxes-only code entry. **Migration `202611290013_batangas_province_scope.sql` is NOT applied to the hosted project.** A new app build sends `p_city`, which the hosted `submit_report` does not have yet, so reports would fail: apply the migration first (guarded `db query -f`, never `db push`), then `python backend/scripts/catalog_drift.py` (expect 0 differences), then share the APK. Older app builds keep working after the migration (the city defaults to Batangas City).
+Branch `feat/cp57-batangas-scope` (PR open): province-wide scope and boxes-only code entry. Migration `202611290013_batangas_province_scope.sql` was applied to the hosted project on 2026-11-29 (guarded `db query -f`; drift 0); PR #41 is merged. Latest shareable debug APK SHA-256: `1d7f093c8dc3566df4385415bdb3b84f8e3a71d8060a775cfdc9f7dcd5bc484f`. Older app builds keep working (the city defaults to Batangas City).
 
 ## CP-56 — November 27
 

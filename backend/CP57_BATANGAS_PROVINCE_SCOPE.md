@@ -24,8 +24,8 @@ Owner requests (November 29, 2026): (1) remove the text bar from the six-digit c
 
 ## Not done
 
-- **Hosted apply of migration 013 and the drift check** (pending the owner's decision; an automatic safety check blocked the write). Apply with `npx supabase db query --remote --yes -f supabase/migrations/202611290013_batangas_province_scope.sql`, then `python backend/scripts/catalog_drift.py`.
-- **Do not share the new APK before that**: it sends `p_city`, which the hosted function does not accept yet.
+- (Done) **Hosted apply, November 29, owner approved:** migration 013 ran through `supabase db query --remote -f` (not `db push`; the hosted migration history table was not edited). `catalog_drift.py` then reported identical, 0 differences (11 tables, 22 indexes, 18 functions). Read-only check afterwards: 44 reports all Batangas City, 35 SMS areas, exactly one `submit_report`. PR #41 merged as `3ec55fc`. Shareable debug APK from that commit: SHA-256 `1d7f093c8dc3566df4385415bdb3b84f8e3a71d8060a775cfdc9f7dcd5bc484f`.
+- A real signup, report submission with another city, and official action on the live project by the new build have **not** been exercised end to end yet.
 - Phone instrumentation, SIGKILL matrix, release build and DEX audit, a visual check of the new picker and filter, and a real SMS through a gateway.
 - The ~34 centre coordinates are approximate and should be spot-checked before anyone relies on SMS pins.
 - No official outside Batangas City exists yet; a city-wide official must be added privately by the owner.
