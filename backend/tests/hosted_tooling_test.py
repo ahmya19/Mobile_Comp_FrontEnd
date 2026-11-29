@@ -252,6 +252,16 @@ class WorkflowDriverTest(unittest.TestCase):
         self.assertEqual(calls, [], 'no hosted read may happen once the ledger already exists')
 
 
+class WorkflowCleanupGuardTest(unittest.TestCase):
+    """A completed background original upload is legitimate, but only at the exact owner/report path."""
+    def test_guard_allows_only_the_exact_original_path(self):
+        rid, owner = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222'
+        desc = 'CP16 33333333-3333-4333-8333-333333333333: water service issue.'
+        sql = workflow.cleanup_sql(rid, owner, desc, f'{owner}/{rid}/photo.jpg', [], 1)
+        self.assertIn(f"(original_path is null or original_path='{owner}/{rid}/original')", sql)
+        self.assertNotIn('original_path is not null', sql)
+
+
 class ForbiddenUploadTest(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory(); self.ledger = safety.RunLedger(os.path.join(self.dir.name, 'l.json'))
