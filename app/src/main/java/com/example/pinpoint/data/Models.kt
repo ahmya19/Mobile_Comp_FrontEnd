@@ -8,6 +8,22 @@ data class Citizen(val id: String, val email: String, val displayName: String, v
         official -> city ?: DEFAULT_CITY
         else -> PROVINCE
     }
+
+    /** Mirrors the server rule: same city, and the same barangay unless the official covers the whole city (no barangay). */
+    fun canManage(report: Report?): Boolean {
+        if (!official || report == null) return false
+        if (!(city ?: DEFAULT_CITY).trim().equals(report.city.trim(), ignoreCase = true)) return false
+        return barangay.isNullOrBlank() || barangay.trim().equals(report.barangay.trim(), ignoreCase = true)
+    }
+}
+
+/** Status moves the server accepts (update_report_status); the menu offers only these plus the current status. */
+fun allowedStatuses(current: String): List<String> = listOf(current) + when (current) {
+    "Pending" -> listOf("Under Review", "Rejected")
+    "Under Review" -> listOf("In Progress", "Resolved", "Rejected")
+    "In Progress" -> listOf("Under Review", "Resolved")
+    "Resolved", "Rejected" -> listOf("Under Review")
+    else -> emptyList()
 }
 
 const val PROVINCE = "Batangas"

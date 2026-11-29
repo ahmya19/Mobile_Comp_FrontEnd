@@ -1,0 +1,41 @@
+package com.example.pinpoint
+
+import com.example.pinpoint.data.Citizen
+import com.example.pinpoint.data.Report
+import com.example.pinpoint.data.allowedStatuses
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Official controls: visible only inside the official's authority, and only legal status moves are offered. */
+class OfficialControlsTest {
+    private fun official(barangay: String?, city: String?) = Citizen("o", "o@x.ph", "Official", true, barangay, city = city)
+    private fun report(barangay: String, city: String) = Report(id = "r", barangay = barangay, city = city)
+
+    @Test fun barangayOfficialManagesOwnBarangayAndCityOnly() {
+        val o = official("Alangilan", "Batangas City")
+        assertTrue(o.canManage(report("Alangilan", "Batangas City")))
+        assertTrue(o.canManage(report(" alangilan ", "batangas city")))
+        assertFalse(o.canManage(report("Alangilan", "Lipa City")))
+        assertFalse(o.canManage(report("Kayumanggi", "Batangas City")))
+    }
+
+    @Test fun cityWideOfficialManagesEveryBarangayInTheirCity() {
+        val o = official(null, "Lipa City")
+        assertTrue(o.canManage(report("Kayumanggi", "Lipa City")))
+        assertFalse(o.canManage(report("Kayumanggi", "Batangas City")))
+    }
+
+    @Test fun citizensAndMissingReportsNeverManage() {
+        assertFalse(Citizen("c", "c@x.ph", "Citizen").canManage(report("Alangilan", "Batangas City")))
+        assertFalse(official("Alangilan", "Batangas City").canManage(null))
+    }
+
+    @Test fun menuOffersOnlyServerLegalMoves() {
+        assertEquals(listOf("Pending", "Under Review", "Rejected"), allowedStatuses("Pending"))
+        assertEquals(listOf("Under Review", "In Progress", "Resolved", "Rejected"), allowedStatuses("Under Review"))
+        assertEquals(listOf("In Progress", "Under Review", "Resolved"), allowedStatuses("In Progress"))
+        assertEquals(listOf("Resolved", "Under Review"), allowedStatuses("Resolved"))
+    }
+}

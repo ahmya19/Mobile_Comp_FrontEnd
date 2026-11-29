@@ -303,7 +303,7 @@ fun ReportDetailsScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedText
                             )
-                            ChoiceMenu("Status", status, listOf("Pending", "Under Review", "In Progress", "Resolved", "Rejected")) { status = it }
+                            ChoiceMenu("Status", status, com.example.pinpoint.data.allowedStatuses(report.status)) { status = it }
                             ChoiceMenu("Priority", priority, listOf("Low", "Medium", "High")) { priority = it }
                             Button(
                                 onClick = { onUpdateStatus(status, priority) },
