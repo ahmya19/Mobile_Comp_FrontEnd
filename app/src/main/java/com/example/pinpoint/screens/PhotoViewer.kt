@@ -38,7 +38,10 @@ fun FullPhotoViewer(photo: ImageBitmap, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         var scale by remember { mutableFloatStateOf(1f) }
         var offset by remember { mutableStateOf(Offset.Zero) }
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+        var shown by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { shown = true }
+        val enter by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(Motion.Medium, easing = Motion.Decelerate), label = "viewer")
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = enter; scaleX = 0.94f + 0.06f * enter; scaleY = 0.94f + 0.06f * enter }.background(Color.Black)) {
             Image(
                 bitmap = photo,
                 contentDescription = "Full photo",

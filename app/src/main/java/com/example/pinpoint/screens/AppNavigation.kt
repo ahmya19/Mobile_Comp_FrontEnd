@@ -1,6 +1,8 @@
 package com.example.pinpoint.screens
 
 import android.Manifest
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
@@ -74,11 +76,20 @@ fun AppNavigation(
     }
     Box(Modifier.fillMaxSize().background(White)) {
     Column(Modifier.fillMaxSize().background(White).systemBarsPadding()) {
-        state.error?.let { error ->
-            Text(com.example.pinpoint.data.UiText.humanize(error), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
-            Row {
-                TextButton(onClick = model::retry, enabled = !state.busy) { Text("Refresh") }
-                TextButton(onClick = model::clearFeedback) { Text("Dismiss") }
+        // Keep the last message while the banner slides out, so it does not go blank on the way.
+        val lastError = remember { arrayOf("") }
+        state.error?.let { lastError[0] = it }
+        AnimatedVisibility(
+            visible = state.error != null,
+            enter = expandVertically(tween(Motion.Medium, easing = Motion.Decelerate)) + fadeIn(tween(Motion.Short)),
+            exit = shrinkVertically(tween(Motion.Short, easing = Motion.Accelerate)) + fadeOut(tween(Motion.Quick))
+        ) {
+            Column {
+                Text(com.example.pinpoint.data.UiText.humanize(lastError[0]), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
+                Row {
+                    TextButton(onClick = model::retry, enabled = !state.busy) { Text("Refresh") }
+                    TextButton(onClick = model::clearFeedback) { Text("Dismiss") }
+                }
             }
         }
         state.message?.let { Text(it, modifier = Modifier.padding(12.dp)) }
