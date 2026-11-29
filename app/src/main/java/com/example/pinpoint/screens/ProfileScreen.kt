@@ -232,14 +232,14 @@ fun ProfileScreen(
                 }
                 Text(text = user.displayName.ifBlank { "Citizen" }, style = MaterialTheme.typography.titleLarge, color = Black)
                 Text(
-                    text = "${user.email} · ${user.barangay ?: "Alangilan"}",
+                    text = "${user.email} · ${user.areaLabel}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedText,
                     textAlign = TextAlign.Center
                 )
                 Surface(shape = RoundedCornerShape(999.dp), color = if (user.official) GreenTint else VioletTint) {
                     Text(
-                        text = if (user.official) "Official · ${user.barangay ?: "Alangilan"}" else "Citizen · Alangilan",
+                        text = if (user.official) "Official · ${user.areaLabel}" else "Citizen · Batangas",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (user.official) ResolvedGreen else DeepViolet,
                         fontWeight = FontWeight.SemiBold,
@@ -294,7 +294,7 @@ fun ProfileScreen(
                         value = homeLocation,
                         onValueChange = { homeLocation = it; profileError = null },
                         label = { Text("Location (optional)") },
-                        supportingText = { Text("Your purok, street or area in Alangilan.") },
+                        supportingText = { Text("Your purok, street or area in Batangas.") },
                         leadingIcon = { Icon(Icons.Filled.LocationOn, contentDescription = null, tint = MutedText, modifier = Modifier.size(18.dp)) },
                         enabled = !busy,
                         singleLine = true,
@@ -356,7 +356,7 @@ fun ProfileScreen(
                 ProfileMenuRow(
                     icon = Icons.Filled.Info,
                     title = "About PinPoint",
-                    subtitle = "Version ${BuildConfig.VERSION_NAME} · Alangilan, Batangas City",
+                    subtitle = "Version ${BuildConfig.VERSION_NAME} · Batangas Province",
                     expanded = showAbout
                 ) { showAbout = !showAbout }
                 AnimatedVisibility(visible = showAbout, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
@@ -371,7 +371,7 @@ fun ProfileScreen(
                             Text("PinPoint", style = MaterialTheme.typography.titleLarge, color = Black)
                             Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall, color = MutedText)
                             Text(
-                                "PinPoint connects residents with barangay authorities in Alangilan, Batangas City using offline-first syncing, Wi-Fi-only resumable originals, community urgency voting, and SMS fallback.",
+                                "PinPoint connects residents with local authorities across Batangas province using offline-first syncing, Wi-Fi-only resumable originals, community urgency voting, and SMS fallback.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedText,
                                 textAlign = TextAlign.Center

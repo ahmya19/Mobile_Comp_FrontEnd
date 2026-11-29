@@ -46,7 +46,7 @@ object SmsFormatHelper {
 
     fun buildMessage(categoryCode: String, barangay: String, description: String): String {
         val code = categoryCode.trim().uppercase().ifBlank { "ROAD" }
-        val area = barangay.trim().ifBlank { "Alangilan" }
+        val area = barangay.trim().ifBlank { DEFAULT_CITY }
         val details = stripPinPrefix(description).replace(';', ',')
         return "PIN $code;$area;$details"
     }

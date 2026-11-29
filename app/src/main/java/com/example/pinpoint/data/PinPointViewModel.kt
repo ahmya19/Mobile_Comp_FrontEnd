@@ -238,11 +238,12 @@ class PinPointViewModel(application: Application) : AndroidViewModel(application
         latitude: String,
         longitude: String,
         keepOriginal: Boolean,
-        image: Uri?
+        image: Uri?,
+        city: String = DEFAULT_CITY
     ) = action {
         val configured = requireNotNull(backend)
         val uid = configured.auth.currentUser?.id ?: error("Sign in first.")
-        val saved = queue.saveDraft(uid, configured.url, category, description, location, barangay, latitude, longitude, keepOriginal, image)
+        val saved = queue.saveDraft(uid, configured.url, category, description, location, barangay, latitude, longitude, keepOriginal, image, city)
         mutableState.update { it.copy(savedDraft = saved, message = "Draft saved on this device.") }
     }
 
@@ -389,6 +390,7 @@ class PinPointViewModel(application: Application) : AndroidViewModel(application
         val filter=state.value.mineFeed.filter
         val local=queuedItems.filter { it.id !in known && it.state!="Synced" }.map { it.toReport() }.filter {
             barangayMatches(it.barangay,filter.barangay) &&
+            (filter.city.isNullOrBlank() || it.city==filter.city) &&
             (filter.category.isNullOrBlank() || it.category==filter.category) &&
             (filter.status.isNullOrBlank() || it.status==filter.status) &&
             (filter.after==null || it.createdAt>=filter.after) && (filter.before==null || it.createdAt<=filter.before)
@@ -401,7 +403,7 @@ class PinPointViewModel(application: Application) : AndroidViewModel(application
         ) }
     }
     private fun QueuedReport.toReport() = Report(id=id,ownerId=ownerId,category=draft.category,description=draft.description,
-        location=draft.location,barangay=draft.barangay,status=when(state) { "Synced"->"Pending";"Failed"->"Needs attention";"Sending"->"Sending";else->"Waiting to sync" },
+        location=draft.location,barangay=draft.barangay,city=draft.resolvedCity,status=when(state) { "Synced"->"Pending";"Failed"->"Needs attention";"Sending"->"Sending";else->"Waiting to sync" },
         createdAt=java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",java.util.Locale.US).apply {
             timeZone=java.util.TimeZone.getTimeZone("UTC")
         }.format(java.util.Date(createdAt)),latitude=draft.latitude,

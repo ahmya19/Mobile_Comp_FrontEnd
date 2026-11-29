@@ -48,11 +48,12 @@ data class SavedFormDraft(
     val longitude: String,
     val keepOriginal: Boolean,
     val photoFile: String?,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val city: String = DEFAULT_CITY
 )
 
 /** Durable metadata and private photo copies survive worker/process restarts. */
-class ReportQueue private constructor(private val context: Context) : SQLiteOpenHelper(context,"pinpoint_queue.db",null,3) {
+class ReportQueue private constructor(private val context: Context) : SQLiteOpenHelper(context,"pinpoint_queue.db",null,4) {
     private val revision=MutableStateFlow(0L)
     private val draftRevision=MutableStateFlow(0L)
     private val gson=Gson()
@@ -69,13 +70,15 @@ class ReportQueue private constructor(private val context: Context) : SQLiteOpen
             db.execSQL("alter table queue add column $it text")
         }
         if(oldVersion<3) createDraftsTable(db)
+        // CP-57: a saved form draft remembers its city. Older rows stay NULL and read back as Batangas City.
+        if(oldVersion in 3..3) db.execSQL("alter table drafts add column city text")
     }
     private fun createDraftsTable(db: SQLiteDatabase) {
         db.execSQL("""
             create table if not exists drafts(
                 owner_id text not null,project text not null,category text not null,description text not null,
                 location text not null,barangay text not null,latitude text not null,longitude text not null,
-                keep_original integer not null default 1,photo_file text,updated_at integer not null,
+                keep_original integer not null default 1,photo_file text,updated_at integer not null,city text,
                 primary key(owner_id,project)
             )
         """.trimIndent())
@@ -189,7 +192,7 @@ class ReportQueue private constructor(private val context: Context) : SQLiteOpen
     /** Save an account- and project-isolated form draft (never leaks across accounts or projects). */
     suspend fun saveDraft(owner: String,project: String,category: String,description: String,
         location: String,barangay: String,latitude: String,longitude: String,
-        keepOriginal: Boolean,image: Uri?): SavedFormDraft = withContext(Dispatchers.IO) {
+        keepOriginal: Boolean,image: Uri?,city: String = DEFAULT_CITY): SavedFormDraft = withContext(Dispatchers.IO) {
         val previous=loadDraft(owner,project)
         val photoFile: String? = when {
             image==null -> { previous?.photoFile?.let { File(it).takeIf { f -> f.isFile }?.delete() }; null }
@@ -215,11 +218,11 @@ class ReportQueue private constructor(private val context: Context) : SQLiteOpen
             writableDatabase.insertWithOnConflict("drafts",null,ContentValues().apply {
                 put("owner_id",owner);put("project",project);put("category",category);put("description",description)
                 put("location",location);put("barangay",barangay);put("latitude",latitude);put("longitude",longitude)
-                put("keep_original",if(keepOriginal) 1 else 0);put("photo_file",photoFile);put("updated_at",now)
+                put("keep_original",if(keepOriginal) 1 else 0);put("photo_file",photoFile);put("updated_at",now);put("city",city)
             },SQLiteDatabase.CONFLICT_REPLACE)
             draftRevision.value++
         }
-        SavedFormDraft(owner,project,category,description,location,barangay,latitude,longitude,keepOriginal,photoFile,now)
+        SavedFormDraft(owner,project,category,description,location,barangay,latitude,longitude,keepOriginal,photoFile,now,city)
     }
 
     @Synchronized fun loadDraft(owner: String,project: String): SavedFormDraft? {
@@ -232,7 +235,8 @@ class ReportQueue private constructor(private val context: Context) : SQLiteOpen
                 description=text("description"),location=text("location"),barangay=text("barangay"),
                 latitude=text("latitude"),longitude=text("longitude"),
                 keepOriginal=rows.getInt(rows.getColumnIndexOrThrow("keep_original"))!=0,
-                photoFile=file,updatedAt=rows.getLong(rows.getColumnIndexOrThrow("updated_at"))
+                photoFile=file,updatedAt=rows.getLong(rows.getColumnIndexOrThrow("updated_at")),
+                city=text("city")?.takeIf { it in BATANGAS_CITIES } ?: DEFAULT_CITY
             )
         }
     }

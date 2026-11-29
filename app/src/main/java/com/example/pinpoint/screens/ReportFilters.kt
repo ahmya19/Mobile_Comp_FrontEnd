@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.pinpoint.data.BATANGAS_CITIES
 import com.example.pinpoint.data.CATEGORIES
 import com.example.pinpoint.data.ReportFilter
 import com.example.pinpoint.ui.theme.*
@@ -25,6 +26,7 @@ import java.util.TimeZone
 @Composable
 fun ReportFilters(filter: ReportFilter, onApply: (ReportFilter) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    var city by rememberSaveable { mutableStateOf(filter.city.orEmpty()) }
     var barangay by rememberSaveable { mutableStateOf(filter.barangay.orEmpty()) }
     var category by rememberSaveable { mutableStateOf(filter.category.orEmpty()) }
     var status by rememberSaveable { mutableStateOf(filter.status.orEmpty()) }
@@ -33,6 +35,7 @@ fun ReportFilters(filter: ReportFilter, onApply: (ReportFilter) -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     val activeFilters = listOfNotNull(
+        filter.city?.takeIf { it.isNotBlank() },
         filter.barangay?.takeIf { it.isNotBlank() },
         filter.category?.takeIf { it.isNotBlank() },
         filter.status?.takeIf { it.isNotBlank() },
@@ -76,7 +79,7 @@ fun ReportFilters(filter: ReportFilter, onApply: (ReportFilter) -> Unit) {
                 color = DeepViolet,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
-                    barangay = ""; category = ""; status = ""; from = ""; until = ""; error = null
+                    city = ""; barangay = ""; category = ""; status = ""; from = ""; until = ""; error = null
                     onApply(ReportFilter(mine = filter.mine))
                 }.padding(horizontal = 8.dp, vertical = 4.dp)
             )
@@ -85,6 +88,7 @@ fun ReportFilters(filter: ReportFilter, onApply: (ReportFilter) -> Unit) {
 
     if (expanded) {
         SectionSurfaceCard {
+            FilterChoice("City", city, BATANGAS_CITIES, Modifier.fillMaxWidth()) { city = it }
             OutlinedTextField(
                 value = barangay,
                 onValueChange = { barangay = it },
@@ -143,6 +147,7 @@ fun ReportFilters(filter: ReportFilter, onApply: (ReportFilter) -> Unit) {
                             require(after == null || before == null || after <= before) { "The end date must follow the start date." }
                             onApply(
                                 filter.copy(
+                                    city = city.ifBlank { null },
                                     barangay = barangay.trim().ifBlank { null },
                                     category = category.ifBlank { null },
                                     status = status.ifBlank { null },
@@ -162,7 +167,7 @@ fun ReportFilters(filter: ReportFilter, onApply: (ReportFilter) -> Unit) {
                 }
                 OutlinedButton(
                     onClick = {
-                        barangay = ""; category = ""; status = ""; from = ""; until = ""; error = null
+                        city = ""; barangay = ""; category = ""; status = ""; from = ""; until = ""; error = null
                         onApply(ReportFilter(mine = filter.mine))
                     },
                     modifier = Modifier.height(46.dp),
