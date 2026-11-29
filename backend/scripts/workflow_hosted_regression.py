@@ -21,6 +21,7 @@ import argparse, hashlib, json, os, re, struct, subprocess, sys, time, urllib.re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hosted_safety as safety  # noqa: E402
 from hosted_authz_probe import BASE, KEY, REPO, call, sign_in  # noqa: E402
+import cleanup_abandoned_uploads as cleaner  # noqa: E402
 from map_nav_hosted import sql  # noqa: E402  (read-only by default; write=True sends one --yes statement)
 
 PKG = 'com.example.pinpoint'
@@ -82,7 +83,7 @@ def cleanup_sql(report_id, owner, description, photo_path, notification_ids, his
     return (f"begin; do $$ begin "
             f"perform 1 from public.reports where id='{report_id}' for update; "
             f"if (select count(*) from public.reports where id='{report_id}' and owner_id='{owner}' and description='{desc}' "
-            f"and photo_path='{photo_path}' and original_path is null and source='app' and vote_count=0)<>1 "
+            f"and photo_path='{photo_path}' and (original_path is null or original_path='{owner}/{report_id}/original') and source='app' and vote_count=0)<>1 "
             f"then raise exception 'Fixture identity mismatch; cleanup refused'; end if; "
             f"if (select count(*) from public.notifications where report_id='{report_id}')<>{len(notification_ids)} "
             f"or exists(select 1 from public.notifications where report_id='{report_id}' and (user_id<>'{owner}' or id not in ({ids}))) "
@@ -165,8 +166,19 @@ def run_object_cleanup(ledger, creds, sessions):
         status, _ = call('DELETE', f"/storage/v1/object/report-images/{ident['photo']}", token=token)
         ledger.update(object_delete_http=status)
         present = int(sql(f"select count(*) c from storage.objects where bucket_id='report-images' and name='{ident['photo']}'")[0]['c'])
-    ledger.update(object_cleanup='absent' if not present else 'FAILED-object-still-present',
-                  fixture_cleanup='cleaned' if not present else 'FAILED-object-still-present')
+    # A background original upload (unmetered Wi-Fi) may legitimately have completed. Only the exact owner/report path is ever removed,
+    # through the trusted Storage API with the secret key in memory only, then verified absent with a GET.
+    original = f"{creds['citizen']['uid']}/{ident['report']}/original"
+    original_present = int(sql(f"select count(*) c from storage.objects where bucket_id='report-originals' and name='{original}'")[0]['c'])
+    if original_present:
+        secret = cleaner.fetch_secret_key()
+        status, _ = cleaner.storage_api(BASE, 'DELETE', f'/storage/v1/object/report-originals/{original}', secret)
+        gst, _ = cleaner.storage_api(BASE, 'GET', f'/storage/v1/object/authenticated/report-originals/{original}', secret)
+        original_present = 0 if (status in (200, 204, 400, 404) and gst in (400, 404)) else 1
+        ledger.update(original_delete_http=status)
+    clean = not present and not original_present
+    ledger.update(object_cleanup='absent' if clean else 'FAILED-object-still-present',
+                  fixture_cleanup='cleaned' if clean else 'FAILED-object-still-present')
 
 
 def leftovers_vs(baseline):
@@ -219,7 +231,7 @@ def execute(a, creds):
             note = sql(f"select id::text id, read from public.notifications where report_id='{rid}'")
             outbox = sql(f"select delivered_at is not null delivered, attempts from private.push_outbox where notification_id in (select id from public.notifications where report_id='{rid}')")
             checks = {'category Water Interruption': row['category'] == 'Water Interruption', 'status Under Review': row['status'] == 'Under Review',
-                      'no original': row['original_path'] is None, 'source app': row['source'] == 'app',
+                      'original absent or bound to owner/report': row['original_path'] in (None, f"{cuid}/{rid}/original"), 'source app': row['source'] == 'app',
                       'one history row Pending->Under Review': hist == [{'previous_status': 'Pending', 'status': 'Under Review'}],
                       'one notification, read after opening': len(note) == 1 and note[0]['read'] is True}
             token = sessions.add('citizen', sign_in(creds['citizen']['email'], creds['citizen']['password'])[0])
