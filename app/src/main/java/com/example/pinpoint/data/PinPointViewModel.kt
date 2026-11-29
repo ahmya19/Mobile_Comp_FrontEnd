@@ -261,6 +261,24 @@ class PinPointViewModel(application: Application) : AndroidViewModel(application
         mutableState.update { it.copy(message = "Saved offline report removed.") }
     }
 
+    fun editSubmittedReport(id: String, updated: ReportDraft) = action {
+        val repo = requireNotNull(repository)
+        val changed = repo.editReport(id, updated)
+        mutableState.update { it.copy(selectedReport = changed.copy(originalUploadStatus = queuedItems.firstOrNull { item -> item.id == id }?.originalState), message = "Report updated.") }
+        mineFeed?.refresh(); communityFeed?.refresh()
+    }
+
+    fun withdrawSubmittedReport(id: String, onDone: () -> Unit) = action {
+        val configured = requireNotNull(backend)
+        val uid = configured.auth.currentUser?.id ?: error("Sign in first.")
+        requireNotNull(repository).withdrawReport(id)
+        runCatching { queue.forgetWithdrawn(uid, configured.url, id) }   // the server withdrawal already succeeded
+        detailJob?.cancel()
+        mutableState.update { it.copy(selectedReport = null, photo = null, message = "Report withdrawn.") }
+        mineFeed?.refresh(); communityFeed?.refresh()
+        onDone()
+    }
+
     fun updateSavedReport(id: String, updated: ReportDraft) = action {
         val configured = requireNotNull(backend)
         val uid = configured.auth.currentUser?.id ?: error("Sign in first.")

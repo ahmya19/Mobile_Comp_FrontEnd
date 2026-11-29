@@ -163,6 +163,21 @@ class ReportQueue private constructor(private val context: Context) : SQLiteOpen
         return false
     }
 
+    /** After the owner withdraws a submitted report: drop its local Synced row and any pending original, so the original
+     *  worker never tries to attach a file to a report that is now closed. Refuses rows that are not Synced. */
+    @Synchronized fun forgetWithdrawn(owner: String,project: String,id: String): Boolean {
+        val target=items(owner,project).firstOrNull { it.id==id } ?: return false
+        require(target.state=="Synced") { "Only a submitted report can be forgotten after withdrawal." }
+        val removed=writableDatabase.delete("queue","id=? and owner_id=? and project=? and state='Synced'",arrayOf(id,owner,project))
+        if(removed>0) {
+            target.photoFile?.let { File(it).takeIf { f -> f.isFile }?.delete() }
+            target.originalFile?.let { File(it).takeIf { f -> f.isFile }?.delete() }
+            revision.value++
+            return true
+        }
+        return false
+    }
+
     /** Policy-safe local edit for unsent offline queue rows ONLY. Refuses Synced or Sending rows. */
     @Synchronized fun updateUnsent(owner: String,project: String,id: String,updated: ReportDraft): Boolean {
         updated.validate()

@@ -121,6 +121,15 @@ class PinPointRepository(private val backend: SupabaseBackend) {
         val row=it.asJsonObject
         StatusChange(row.string("status").orEmpty(),row.string("previous_status").orEmpty(),row.string("created_at").orEmpty())
     }
+    /** Owner correction of a submitted report; the server refuses it once the report is reviewed, voted on or withdrawn. */
+    suspend fun editReport(id: String,draft: ReportDraft): Report {
+        draft.validate()
+        return rpc("edit_report",mapOf("p_id" to id,"p_category" to draft.category,"p_description" to draft.description.trim(),
+            "p_location" to draft.location.trim(),"p_barangay" to draft.barangay.trim(),"p_city" to draft.resolvedCity,
+            "p_latitude" to draft.latitude,"p_longitude" to draft.longitude)).asJsonObject.toReport()
+    }
+    /** Soft delete: the report disappears for everyone; the server keeps the row for audit. */
+    suspend fun withdrawReport(id: String) { rpc("withdraw_report",mapOf("p_id" to id)) }
     suspend fun updateStatus(id: String,status: String,priority: String) {
         rpc("update_report_status",mapOf("p_report_id" to id,"p_status" to status,"p_priority" to priority))
     }
