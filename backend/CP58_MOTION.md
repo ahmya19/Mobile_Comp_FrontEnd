@@ -23,6 +23,10 @@ Standard, emphasized-decelerate (arrivals) and emphasized-accelerate (exits) eas
 
 Not animated on purpose: first-load list choreography (people should not wait), map pins (MapLibre), and the existing screen transitions and bottom bar (kept).
 
+## Shipped
+
+PR #43 merged as `44f7f8f` on November 29, 2026. Shareable debug APK built from that commit: SHA-256 `0423b65ec159b0dce25395ad05119d62775e5d52cab96ccb4d9d0216cd6d5902`.
+
 ## Evidence
 
 - Emulator `PinPoint_Backend_API36`: 34 UI tests (OnboardingAndMotion, UiParityAndCameraDraft, EmailConfirmation, NativePicker, NotificationAndMapUi, FeedRecovery, ReportScheduling, LocationPermission, QueueClaimRace) pass with animations ON and again with animations OFF (the emulator's original setting, restored afterwards).

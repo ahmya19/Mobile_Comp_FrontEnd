@@ -6,7 +6,7 @@ Start here for ownership and current project state. Details: [backend/README.md]
 
 ## CP-58 — November 29 (newest)
 
-Motion polish on branch `feat/cp58-motion` (PR open, unmerged): see backend/CP58_MOTION.md. App-only, no backend change, no new dependency. Not yet in any shared APK.
+Motion polish merged (PR #43, main `44f7f8f`): see backend/CP58_MOTION.md. App-only, no backend change, no new dependency. Latest shareable debug APK SHA-256: `0423b65ec159b0dce25395ad05119d62775e5d52cab96ccb4d9d0216cd6d5902` (includes CP-56, CP-57 and CP-58).
 
 ## CP-57 — November 29
 
