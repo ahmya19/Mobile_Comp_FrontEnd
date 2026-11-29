@@ -79,7 +79,7 @@ class WorkflowRehearsalTest {
         if(backend.auth.currentUser!=null) {
             waitText("Quick Report")
             compose.onNodeWithText("Profile").performClick()
-            compose.onNodeWithText("Sign out").performClick()
+            compose.onNodeWithText("Sign out").performScrollTo().performClick()
             compose.onNodeWithText("Log out").performClick()
         }
         compose.waitUntil(45000) {
