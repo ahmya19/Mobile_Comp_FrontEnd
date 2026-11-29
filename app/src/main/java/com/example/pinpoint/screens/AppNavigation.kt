@@ -290,12 +290,12 @@ fun AppNavigation(
                                 loading = state.detailLoading,
                                 error = state.detailError,
                                 photo = state.photo,
-                                official = state.user?.official == true && state.user?.barangay == state.selectedReport?.barangay,
+                                official = state.user?.canManage(state.selectedReport) == true,
                                 busy = state.busy,
                                 onUpdateStatus = { status, priority -> model.updateStatus(id, status, priority) },
                                 hasVoted = state.hasVoted,
                                 onVote = { model.vote(id) },
-                                canReadOriginal = (state.user?.official == true && state.user?.barangay == state.selectedReport?.barangay) || state.selectedReport?.ownerId == state.user?.id,
+                                canReadOriginal = state.user?.canManage(state.selectedReport) == true ||state.selectedReport?.ownerId == state.user?.id,
                                 onShowOriginal = model::showOriginal,
                                 history = state.statusHistory
                             )
