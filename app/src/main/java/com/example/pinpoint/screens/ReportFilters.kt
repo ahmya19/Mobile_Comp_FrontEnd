@@ -1,6 +1,12 @@
 package com.example.pinpoint.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -86,7 +92,11 @@ fun ReportFilters(filter: ReportFilter, onApply: (ReportFilter) -> Unit) {
         }
     }
 
-    if (expanded) {
+    AnimatedVisibility(
+        visible = expanded,
+        enter = expandVertically(tween(Motion.Medium, easing = Motion.Decelerate)) + fadeIn(tween(Motion.Short)),
+        exit = shrinkVertically(tween(Motion.Short, easing = Motion.Accelerate)) + fadeOut(tween(Motion.Quick))
+    ) {
         SectionSurfaceCard {
             FilterChoice("City", city, BATANGAS_CITIES, Modifier.fillMaxWidth()) { city = it }
             OutlinedTextField(
