@@ -208,6 +208,7 @@ fun SavedReportsScreen(
                 val canModifyLocally = item.state in listOf("Queued", "Failed")
                 val isFailed = item.state == "Failed"
                 SectionSurfaceCard(
+                    modifier = Modifier.animateItem(),
                     containerColor = PinPointSurface,
                     border = if (isFailed) BorderStroke(1.dp, AlertRed.copy(alpha = 0.45f)) else null
                 ) {

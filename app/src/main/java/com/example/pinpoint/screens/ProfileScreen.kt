@@ -1,6 +1,7 @@
 package com.example.pinpoint.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -413,7 +414,8 @@ private fun ProfileStatBox(label: String, count: Int, modifier: Modifier = Modif
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(count.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Black)
+            val shown by androidx.compose.animation.core.animateIntAsState(count, androidx.compose.animation.core.tween(Motion.Long, easing = Motion.Decelerate), label = "stat")
+            Text(shown.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Black)
             Text(label, style = MaterialTheme.typography.labelSmall, color = MutedText)
         }
     }
@@ -428,7 +430,7 @@ private fun ProfileMenuRow(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().pressable(RoundedCornerShape(16.dp), onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = PinPointSurface
     ) {
@@ -465,7 +467,7 @@ private fun ProfileMenuRow(
 private fun FaqAccordionItem(question: String, answer: String) {
     var open by remember { mutableStateOf(false) }
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { open = !open },
+        modifier = Modifier.fillMaxWidth().pressable(RoundedCornerShape(14.dp)) { open = !open },
         shape = RoundedCornerShape(14.dp),
         color = PinPointSurface
     ) {

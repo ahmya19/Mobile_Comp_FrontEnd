@@ -252,7 +252,7 @@ fun MyReportsScreen(
                     }
                 }
 
-                if (feed.loading) item { Text("Loading reports...", color = MutedText) }
+                if (feed.loading) item { if (displayedReports.isEmpty()) ReportListSkeleton() else Text("Loading reports...", color = MutedText) }
                 else if (displayedReports.isEmpty() && feed.error == null) item {
                     SectionSurfaceCard {
                         Text("No reports match these filters.", style = MaterialTheme.typography.bodyMedium, color = MutedText)
@@ -261,16 +261,16 @@ fun MyReportsScreen(
 
                 items(displayedReports, key = { it.id }) { report ->
                     if (communityFeed) {
-                        CommunityHeroFeedCard(report = report, onClick = { onReportClick(report.id) })
+                        CommunityHeroFeedCard(report = report, onClick = { onReportClick(report.id) }, modifier = Modifier.animateItem())
                     } else {
-                        MyReportRowCard(report = report, onClick = { onReportClick(report.id) })
+                        MyReportRowCard(report = report, onClick = { onReportClick(report.id) }, modifier = Modifier.animateItem())
                     }
                 }
 
                 if (feed.next != null) {
                     item {
                         Surface(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(enabled = !feed.loading, onClick = onLoadMore),
+                            modifier = Modifier.fillMaxWidth().pressable(RoundedCornerShape(14.dp), enabled = !feed.loading, onClick = onLoadMore),
                             shape = RoundedCornerShape(14.dp),
                             color = PinPointSurface
                         ) {
@@ -289,9 +289,9 @@ fun MyReportsScreen(
 
 /** Editorial visual feed card matching PDF Board 5.1 (colored hero banner + floating white priority pill + violet upvote pill). */
 @Composable
-private fun CommunityHeroFeedCard(report: Report, onClick: () -> Unit) {
+private fun CommunityHeroFeedCard(report: Report, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick),
+        modifier = modifier.fillMaxWidth().pressable(RoundedCornerShape(20.dp), onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         color = PinPointSurface
     ) {
@@ -366,9 +366,9 @@ private fun CommunityHeroFeedCard(report: Report, onClick: () -> Unit) {
 
 /** Compact borderless card with muted square thumbnail matching PDF Board 6.1–6.5. */
 @Composable
-private fun MyReportRowCard(report: Report, onClick: () -> Unit) {
+private fun MyReportRowCard(report: Report, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick),
+        modifier = modifier.fillMaxWidth().pressable(RoundedCornerShape(20.dp), onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         color = PinPointSurface
     ) {
@@ -455,7 +455,7 @@ private fun SummaryCounterCard(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+        modifier = modifier.pressable(RoundedCornerShape(16.dp), onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = bg
     ) {

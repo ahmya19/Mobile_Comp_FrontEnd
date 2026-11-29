@@ -100,7 +100,7 @@ fun HomeScreen(
             ) {
                 Box {
                     Surface(
-                        modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onNotificationsClick),
+                        modifier = Modifier.size(42.dp).pressable(RoundedCornerShape(14.dp), onClick = onNotificationsClick),
                         shape = RoundedCornerShape(14.dp),
                         color = PinPointSurface
                     ) {
@@ -158,7 +158,7 @@ fun HomeScreen(
                         label = "activeReportCard"
                     ) { shown ->
                     Surface(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable { onReportClick(shown.id) },
+                        modifier = Modifier.fillMaxWidth().pressable(RoundedCornerShape(22.dp)) { onReportClick(shown.id) },
                         shape = RoundedCornerShape(22.dp),
                         color = InkCard
                     ) {
@@ -281,7 +281,7 @@ fun HomeScreen(
                 } else {
                     recentList.forEach { item ->
                         Surface(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onReportClick(item.id) },
+                            modifier = Modifier.fillMaxWidth().pressable(RoundedCornerShape(18.dp)) { onReportClick(item.id) },
                             shape = RoundedCornerShape(18.dp),
                             color = PinPointSurface
                         ) {
@@ -357,7 +357,7 @@ fun HomeScreen(
                         QuickReportGridTile(cat, label, action, Modifier.weight(1f))
                     }
                     Surface(
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(onClick = onReportsClick),
+                        modifier = Modifier.weight(1f).pressable(RoundedCornerShape(16.dp), onClick = onReportsClick),
                         shape = RoundedCornerShape(16.dp),
                         color = PinPointSurface
                     ) {
@@ -376,7 +376,7 @@ fun HomeScreen(
                         }
                     }
                     Surface(
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(onClick = onQuickReportClick),
+                        modifier = Modifier.weight(1f).pressable(RoundedCornerShape(16.dp), onClick = onQuickReportClick),
                         shape = RoundedCornerShape(16.dp),
                         color = InkCard
                     ) {
@@ -421,7 +421,7 @@ fun HomeScreen(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(urgentList, key = { it.id }) { item ->
                             Surface(
-                                modifier = Modifier.width(232.dp).clip(RoundedCornerShape(20.dp)).clickable { onReportClick(item.id) },
+                                modifier = Modifier.animateItem().width(232.dp).pressable(RoundedCornerShape(20.dp)) { onReportClick(item.id) },
                                 shape = RoundedCornerShape(20.dp),
                                 color = PinPointSurface
                             ) {
@@ -486,7 +486,7 @@ fun HomeScreen(
 private fun QuickReportGridTile(category: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val (icon, tint, bg) = categoryStyle(category)
     Surface(
-        modifier = modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+        modifier = modifier.pressable(RoundedCornerShape(16.dp), onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = bg.copy(alpha = 0.72f)
     ) {

@@ -78,7 +78,7 @@ fun NotificationsScreen(
 
         // Compact SMS guide shortcut banner
         Surface(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onSmsGuideClick),
+            modifier = Modifier.fillMaxWidth().pressable(RoundedCornerShape(16.dp), onClick = onSmsGuideClick),
             shape = RoundedCornerShape(16.dp),
             color = PinPointSurface
         ) {
@@ -134,7 +134,7 @@ fun NotificationsScreen(
                     else -> Triple(Icons.Filled.NotificationsActive, SkyText, SkyTint)
                 }
                 Surface(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onNotificationClick(notification) },
+                    modifier = Modifier.animateItem().fillMaxWidth().pressable(RoundedCornerShape(18.dp)) { onNotificationClick(notification) },
                     shape = RoundedCornerShape(18.dp),
                     color = if (notification.read) PinPointSurface else VioletTint
                 ) {
@@ -176,7 +176,7 @@ fun NotificationsScreen(
             if (hasMore) {
                 item {
                     Surface(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(enabled = !loadingMore, onClick = onLoadMore),
+                        modifier = Modifier.fillMaxWidth().pressable(RoundedCornerShape(14.dp), enabled = !loadingMore, onClick = onLoadMore),
                         shape = RoundedCornerShape(14.dp),
                         color = PinPointSurface
                     ) {
