@@ -68,7 +68,7 @@ fun HomeScreen(
     val recentList = community.take(3)
     val urgentList = community.filter { it.priority == "High" && it.status !in listOf("Resolved", "Rejected") }.take(5)
     val firstName = user?.displayName?.trim()?.substringBefore(' ').orEmpty().ifBlank { "Citizen" }
-    val areaLabel = user?.barangay?.takeIf { it.isNotBlank() } ?: "Alangilan"
+    val areaLabel = user?.areaLabel ?: com.example.pinpoint.data.PROVINCE
     val initials = firstName.take(1).uppercase()
 
     Scaffold(

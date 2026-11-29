@@ -17,7 +17,7 @@ begin
     raise exception 'Fixture roles/Alangilan assignment mismatch';
   end if;
   insert into deployment_checks values('fixture-role prerequisites');
-  if (select count(*) from private.barangays)<>1 or not exists(
+  if (select count(*) from private.barangays)<>35 or not exists(
     select 1 from private.barangays where name='Alangilan' and latitude=13.7819 and longitude=121.0671) then
     raise exception 'Jurisdiction differs from the approved Alangilan configuration';
   end if;

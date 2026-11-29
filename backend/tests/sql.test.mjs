@@ -31,6 +31,7 @@ before(async () => {
   await db.exec(await readFile(new URL('../../supabase/migrations/202611210009_push_recipient.sql',import.meta.url),'utf8'));
   await db.exec(await readFile(new URL('../../supabase/migrations/202611230010_priority_only_status_policy.sql',import.meta.url),'utf8'));
   await db.exec(await readFile(new URL('../../supabase/migrations/202611270012_profile_contact_location.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../../supabase/migrations/202611290013_batangas_province_scope.sql',import.meta.url),'utf8'));
   await db.query('insert into private.officials(user_id,barangay) values($1,$2),($3,$4)',[official,'Alangilan',outsider,'Another Barangay']);
 });
 after(async () => { await db?.close(); });
@@ -103,6 +104,42 @@ test('CP-56 profile contact number and location: private, normalized, validated 
   await asUser(alice,()=>db.query('select public.save_profile_details($1,$2)',['','']));
   const cleared=(await asUser(alice,()=>db.query('select public.my_profile() p'))).rows[0].p;
   assert.equal(cleared.contact_number,null); assert.equal(cleared.home_location,null); assert.equal(cleared.display_name,'Alice Citizen');
+});
+
+test('CP-57 province scope: city is validated, older clients default to Batangas City, authority is (city, barangay)',async () => {
+  const lipaSubmit=(city,barangay='Poblacion',id=randomUUID())=>asUser(alice,async()=>(await db.query(
+    'select * from public.submit_report($1,$2,$3,$4,$5,null,null,null,$6)',[id,'Road Damage','Broken road near the market.','Public Market',barangay,city])).rows[0]);
+  // A call that omits the city (an older app version) is stored under Batangas City.
+  assert.equal((await submit()).city,'Batangas City');
+  const lipa=await lipaSubmit('Lipa City');
+  assert.equal(lipa.city,'Lipa City');
+  // Only Batangas province is accepted, and a retry with a different city is a conflicting report.
+  await assert.rejects(lipaSubmit('Manila'),{code:'23514'});
+  await assert.rejects(lipaSubmit('Tanauan City','Poblacion',lipa.id),{code:'23505'});
+  assert.equal((await lipaSubmit('Lipa City','Poblacion',lipa.id)).id,lipa.id);
+  // The Alangilan official (Batangas City) cannot act in Lipa, not even on a barangay that shares the name Alangilan.
+  const sameName=await lipaSubmit('Lipa City','Alangilan');
+  await assert.rejects(asUser(official,()=>db.query('select * from public.update_report_status($1,$2)',[lipa.id,'Under Review'])),{code:'42501'});
+  await assert.rejects(asUser(official,()=>db.query('select * from public.update_report_status($1,$2)',[sameName.id,'Under Review'])),{code:'42501'});
+  // A city-wide official (NULL barangay) covers every barangay of their own city and nothing else.
+  const lipaOfficial='55555555-5555-4555-8555-555555555555';
+  await db.query('insert into auth.users(id) values($1)',[lipaOfficial]);
+  await db.query('insert into private.officials(user_id,city,barangay) values($1,$2,null)',[lipaOfficial,'Lipa City']);
+  for (const report of [lipa,sameName]) assert.equal((await asUser(lipaOfficial,()=>db.query('select * from public.update_report_status($1,$2)',[report.id,'Under Review']))).rows[0].status,'Under Review');
+  const batangas=await submit();
+  await assert.rejects(asUser(lipaOfficial,()=>db.query('select * from public.update_report_status($1,$2)',[batangas.id,'Under Review'])),{code:'42501'});
+  assert.equal((await asUser(lipaOfficial,()=>db.query('select public.my_profile() p'))).rows[0].p.city,'Lipa City');
+  // The Alangilan official still handles Alangilan reports in Batangas City.
+  assert.equal((await asUser(official,()=>db.query('select * from public.update_report_status($1,$2)',[batangas.id,'Under Review']))).rows[0].status,'Under Review');
+});
+
+test('CP-57 SMS to an approved municipality centre creates a report in that city; unknown areas are refused',async () => {
+  const hash='a'.repeat(64);
+  const ingest=(id,area)=>asUser(null,()=>db.query('select public.ingest_sms_report($1,$2,$3,$4,$5,$6) id',['gw1',id,hash,'Road Damage','Large pothole near the plaza',area]),'service_role');
+  const id=(await ingest('m1','tanauan city')).rows[0].id;
+  const row=(await db.query('select city,barangay,source,latitude is not null has_point from public.reports where id=$1',[id])).rows[0];
+  assert.deepEqual(row,{city:'Tanauan City',barangay:'Tanauan City',source:'sms',has_point:true});
+  await assert.rejects(ingest('m2','Manila'),{code:'22023'});
 });
 
 test('official authorization, legal transitions and atomic notification history',async () => {

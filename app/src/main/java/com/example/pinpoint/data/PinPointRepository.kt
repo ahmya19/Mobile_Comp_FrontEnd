@@ -22,7 +22,7 @@ class PinPointRepository(private val backend: SupabaseBackend) {
         val user = auth.currentUser ?: return null
         val profile = rpc("my_profile").takeUnless { it.isJsonNull }?.asJsonObject
         return Citizen(user.id,user.email,profile?.string("display_name") ?: user.displayName,profile?.get("official")?.asBoolean == true,profile?.string("barangay"),
-            profile?.string("contact_number"),profile?.string("home_location"))
+            profile?.string("contact_number"),profile?.string("home_location"),profile?.string("city"))
     }
     suspend fun signIn(email: String, password: String) = auth.signIn(email,password)
     suspend fun register(name: String, email: String, password: String): Boolean {
@@ -49,7 +49,7 @@ class PinPointRepository(private val backend: SupabaseBackend) {
         if (filter.mine) params += "owner_id=eq.${requireNotNull(auth.currentUser).id}"
         // Barangay is typed by hand, so match it case-insensitively and by any part of the name ("alangilan", "Alang").
         filter.barangay?.trim()?.takeIf { it.isNotEmpty() }?.let { params += "barangay=ilike.${encode(barangayPattern(it))}" }
-        listOf("category" to filter.category,"status" to filter.status).forEach { (key,value) ->
+        listOf("city" to filter.city,"category" to filter.category,"status" to filter.status).forEach { (key,value) ->
             if (!value.isNullOrBlank()) params += "$key=eq.${encode(value)}"
         }
         filter.after?.let { params += "created_at=gte.${encode(it)}" }
@@ -113,7 +113,7 @@ class PinPointRepository(private val backend: SupabaseBackend) {
         }
         rpc("submit_report",mapOf("p_id" to id,"p_category" to draft.category,"p_description" to draft.description.trim(),
             "p_location" to draft.location.trim(),"p_barangay" to draft.barangay.trim(),
-            "p_latitude" to draft.latitude,"p_longitude" to draft.longitude,"p_photo_path" to photoPath),uid)
+            "p_latitude" to draft.latitude,"p_longitude" to draft.longitude,"p_photo_path" to photoPath,"p_city" to draft.resolvedCity),uid)
         return id
     }
     suspend fun photo(path: String): ByteArray = backend.request("storage/v1/object/authenticated/report-images/${path.split('/').joinToString("/"){encode(it)}}","GET")
@@ -139,14 +139,14 @@ class PinPointRepository(private val backend: SupabaseBackend) {
             status=string("status") ?: "Pending",priority=string("priority") ?: "Low",createdAt=date,
             photoPath=string("photo_path"),latitude=get("latitude")?.takeUnless{it.isJsonNull}?.asDouble,
             longitude=get("longitude")?.takeUnless{it.isJsonNull}?.asDouble,voteCount=get("vote_count")?.asInt ?: 0,
-            originalPath=string("original_path"))
+            originalPath=string("original_path"),city=string("city") ?: DEFAULT_CITY)
     }
     private fun JsonObject.string(key: String): String? = get(key)?.takeUnless { it.isJsonNull }?.asString
     private fun encode(value: String): String = URLEncoder.encode(value,"UTF-8").replace("+","%20")
 }
 
 data class ReportFilter(val mine: Boolean=false,val barangay: String?=null,val category: String?=null,
-    val status: String?=null,val after: String?=null,val before: String?=null)
+    val status: String?=null,val after: String?=null,val before: String?=null,val city: String?=null)
 data class ReportCursor(val createdAt: String,val id: String)
 data class ReportPage(val reports: List<Report>,val next: ReportCursor?)
 

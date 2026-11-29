@@ -4,7 +4,11 @@ Start here for ownership and current project state. Details: [backend/README.md]
 
 **Budget rule: Supabase Free and free Firebase FCM only. Never enable Blaze or attach billing.**
 
-## CP-56 — November 27 (newest)
+## CP-57 — November 29 (newest)
+
+Branch `feat/cp57-batangas-scope` (PR open): province-wide scope and boxes-only code entry. **Migration `202611290013_batangas_province_scope.sql` is NOT applied to the hosted project.** A new app build sends `p_city`, which the hosted `submit_report` does not have yet, so reports would fail: apply the migration first (guarded `db query -f`, never `db push`), then `python backend/scripts/catalog_drift.py` (expect 0 differences), then share the APK. Older app builds keep working after the migration (the city defaults to Batangas City).
+
+## CP-56 — November 27
 
 Email now sends a six-digit code through Brevo Free SMTP (hosted setting; key only in Supabase). Groupmate feedback fixes are on branch `fix/cp56-groupmate-feedback` (see backend/CP56_GROUPMATE_FEEDBACK.md). **Before the profile contact/location fields work for anyone, migration `supabase/migrations/202611270012_profile_contact_location.sql` must be applied to the hosted project with a guarded, reviewed statement (never bare `supabase db push`), then `python backend/scripts/catalog_drift.py` must report 0 differences.** Name-only edits work without it.
 

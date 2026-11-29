@@ -119,12 +119,12 @@ class EmailConfirmationTest {
         compose.setContent { EmailConfirmationScreen(PendingEmailConfirmation(email),busy.value,
             {verified=it},{},{cancelled=true}) }
         compose.onNodeWithText("Verify email").assertIsNotEnabled()
-        compose.onNodeWithText("Confirmation code").performTextInput("12a345")
+        compose.onNodeWithContentDescription("Confirmation code").performTextInput("12a345")
         compose.onNodeWithText("Verify email").assertIsNotEnabled()
-        compose.onNodeWithText("Confirmation code").performTextInput("6")
+        compose.onNodeWithContentDescription("Confirmation code").performTextInput("6")
         compose.onNodeWithText("Verify email").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals("123456",verified) }
-        compose.onNodeWithText("Confirmation code").assert(hasText("",substring=false))
+        compose.onNodeWithContentDescription("Confirmation code").assert(hasText("",substring=false))
         compose.onNodeWithText("Verify email").assertIsNotEnabled()
         compose.runOnIdle { busy.value=true }
         compose.onNodeWithText("Resend code").assertIsNotEnabled()

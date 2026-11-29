@@ -75,20 +75,7 @@ fun EmailConfirmationScreen(
             )
         }
 
-        val codeFocus = remember { FocusRequester() }
-        OtpDigitBoxes(code, Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { codeFocus.requestFocus() })
-
-        OutlinedTextField(
-            value = code,
-            onValueChange = { value -> code = value.filter { it in '0'..'9' }.take(6) },
-            label = { Text("Confirmation code") },
-            singleLine = true,
-            enabled = !busy,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            modifier = Modifier.fillMaxWidth().focusRequester(codeFocus),
-            shape = RoundedCornerShape(14.dp),
-            colors = pinPointFieldColors()
-        )
+        OtpCodeInput(code, { code = it }, "Confirmation code", enabled = !busy)
 
         Button(
             onClick = { val submitted = code; code = ""; onVerify(submitted) },

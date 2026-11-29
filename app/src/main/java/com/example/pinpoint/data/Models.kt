@@ -1,7 +1,24 @@
 package com.example.pinpoint.data
 
 data class Citizen(val id: String, val email: String, val displayName: String, val official: Boolean = false,val barangay: String?=null,
-    val contactNumber: String?=null, val homeLocation: String?=null)
+    val contactNumber: String?=null, val homeLocation: String?=null, val city: String?=null) {
+    /** Where this person works or reports: an official's barangay and city, otherwise the whole province. */
+    val areaLabel: String get() = when {
+        official && !barangay.isNullOrBlank() -> "$barangay, ${city ?: DEFAULT_CITY}"
+        official -> city ?: DEFAULT_CITY
+        else -> PROVINCE
+    }
+}
+
+const val PROVINCE = "Batangas"
+const val DEFAULT_CITY = "Batangas City"
+/** The 34 local governments of Batangas province (4 cities, 30 municipalities); the database enforces the same list. */
+val BATANGAS_CITIES = listOf(
+    "Batangas City", "Lipa City", "Tanauan City", "Santo Tomas City",
+    "Agoncillo", "Alitagtag", "Balayan", "Balete", "Bauan", "Calaca", "Calatagan", "Cuenca", "Ibaan", "Laurel",
+    "Lemery", "Lian", "Lobo", "Mabini", "Malvar", "Mataasnakahoy", "Nasugbu", "Padre Garcia", "Rosario", "San Jose",
+    "San Juan", "San Luis", "San Nicolas", "San Pascual", "Santa Teresita", "Taal", "Talisay", "Taysan", "Tingloy", "Tuy"
+)
 
 /** Profile fields typed by the citizen. Blank means "not set"; anything else is validated the same way the database CHECKs it. */
 object ProfileInput {
@@ -36,7 +53,8 @@ data class Report(
     val pendingSync: Boolean = false,
     val voteCount: Int = 0,
     val originalPath: String? = null,
-    val originalUploadStatus: String? = null
+    val originalUploadStatus: String? = null,
+    val city: String = DEFAULT_CITY
 ) {
     val title: String get() = description.lineSequence().firstOrNull().orEmpty().take(80)
 }
@@ -47,9 +65,13 @@ data class ReportDraft(
     val location: String,
     val barangay: String,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    /** Null in drafts saved before CP-57; those belong to Batangas City. */
+    val city: String? = null
 ) {
+    val resolvedCity: String get() = city?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_CITY
     fun validate() {
+        require(resolvedCity in BATANGAS_CITIES) { "Choose a city or municipality in Batangas." }
         require(category in CATEGORIES) { "Select a valid category." }
         require(description.trim().length in 10..2000) { "Description must contain 10 to 2000 characters." }
         require(location.trim().length in 3..200) { "Location must contain 3 to 200 characters." }

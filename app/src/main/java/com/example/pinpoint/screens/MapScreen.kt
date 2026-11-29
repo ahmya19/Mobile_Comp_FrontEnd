@@ -62,7 +62,7 @@ fun MapScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Compact top bar: Explore Map + Alangilan pill (PDF 4.1)
+            // Compact top bar: Explore Map + area pill (PDF 4.1); shows the chosen city or barangay, otherwise the province
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -76,7 +76,7 @@ fun MapScreen(
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Violet, modifier = Modifier.size(15.dp))
-                        Text(feed.filter.barangay ?: "Alangilan", style = MaterialTheme.typography.labelMedium, color = Black)
+                        Text(feed.filter.barangay?.takeIf { it.isNotBlank() } ?: feed.filter.city ?: com.example.pinpoint.data.PROVINCE, style = MaterialTheme.typography.labelMedium, color = Black)
                     }
                 }
             }
