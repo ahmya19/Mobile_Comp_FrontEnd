@@ -1,6 +1,6 @@
 # Independent verification and review of the CP-47 merge (CP-48)
 
-November 23, 2026. A different agent (Antigravity) delivered CP-47 (PRs #27 and #28, main `272e1c4`). This checkpoint independently re-verified its claims on this machine and reviewed the security-sensitive code. The physical-phone task from that handoff **could not run**: the phone was not connected (adb listed no device).
+November 23, 2026. CP-47 was delivered in a separate workstream (PRs #27 and #28, main `272e1c4`). This checkpoint independently re-verified its claims on this machine and reviewed the security-sensitive code. The physical-phone task from that handoff **could not run**: the phone was not connected (adb listed no device).
 
 ## Claims reproduced
 

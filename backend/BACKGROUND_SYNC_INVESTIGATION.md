@@ -2,7 +2,7 @@
 
 Latest outcome: a separate TECNO Battery Lab policy explains the reproducible delay. With only PinPoint set to No Restrictions, the established WorkManager runtime passes awake and screen-off background Wi-Fi checks (~1.3 s after observed availability); reversing the policy reproduces freezing. Wider acceptance remains open. See the [unattended comparison](#unattended-oem-policy-comparison---november-22) and [setup guide](ANDROID_BACKGROUND_SETUP.md).
 
-November 22, 2026. Owner: Codex. Status: empty-job ordering corrected; physical background delivery still blocked, with kernel UID freezing observed. CP-25 remains open.
+November 22, 2026. Owner: Backend. Status: empty-job ordering corrected; physical background delivery still blocked, with kernel UID freezing observed. CP-25 remains open.
 
 ## What the existing evidence establishes
 

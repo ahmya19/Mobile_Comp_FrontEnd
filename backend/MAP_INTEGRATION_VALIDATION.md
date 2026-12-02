@@ -11,7 +11,7 @@ The test renders the existing MapScreen/ReportMap with local screen fixtures and
 
 Marker assertions query rendered features by ID, rather than relying on the screen's location count. The test uses synthetic local coordinates, not device GPS. Tile requests follow the existing visible-tile configuration; no bulk map download is performed.
 
-The screen callbacks supply local data. This verifies the renderer/control/callback integration, not a hosted map read or whole-app navigation into ReportDetailsScreen. AppNavigation's map callback is wired to the shared details handler; that complete route still requires Claude's full-app regression. Hosted report filters and pagination were verified separately in REPORT_FEED_VALIDATION.md. Basemap visual comparison, physical-phone marker behavior, outdoor accuracy, permission/error cases and all filter combinations through the map UI remain separate acceptance work.
+The screen callbacks supply local data. This verifies the renderer/control/callback integration, not a hosted map read or whole-app navigation into ReportDetailsScreen. AppNavigation's map callback is wired to the shared details handler; that complete route still requires the full-app regression. Hosted report filters and pagination were verified separately in REPORT_FEED_VALIDATION.md. Basemap visual comparison, physical-phone marker behavior, outdoor accuracy, permission/error cases and all filter combinations through the map UI remain separate acceptance work.
 
 No Supabase fixtures, sign-ins, photos or notifications were created. No physical-phone build/settings were changed. Phone Awake and user-requested USB stay-awake 2 were verified. Only the owned emulator was stopped after the test.
 
@@ -23,6 +23,6 @@ adb -s emulator-5556 shell am instrument -w -r `
   com.example.pinpoint.test/androidx.test.runner.AndroidJUnitRunner
 ~~~
 
-Keep these marker/filter/callback assertions during Claude's UI restructuring; complete the whole-app/backend matrix in CLAUDE_HANDOFF.md before declaring overall map acceptance complete.
+Keep these marker/filter/callback assertions during UI restructuring; complete the whole-app/backend regression matrix before declaring overall map acceptance complete.
 
 Update: the hosted whole-app route and stacked-marker handling are now covered in [MAP_HOSTED_NAVIGATION_VALIDATION.md](MAP_HOSTED_NAVIGATION_VALIDATION.md).

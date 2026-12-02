@@ -39,7 +39,7 @@ Merge review regression coverage: 11 mocked Python failure-path tests, plus two 
 
 ## Ordinary TECNO follow-up — November 22
 
-Codex resumed from Claude's backend handoff and verified BG-003 on the ordinary TECNO CL8, Android 15 / API 35, using validated Wi-Fi and the pre-existing citizen session. The initial ADB check showed no device; testing began only after the user reconnected it.
+Verified BG-003 on the ordinary TECNO CL8, Android 15 / API 35, using validated Wi-Fi and the pre-existing citizen session. The initial ADB check showed no device; testing began only after the user reconnected it.
 
 The app/test builds passed (Gradle tasks up-to-date). Only the app APK was installed with install -r, retaining data/session; no test instrumentation was installed on the phone. Installed APK SHA-256: 659bebd4b9736529b14abc706cefddf46bd36b3be317fa56dd6b36c07b0e1752. The previous phone build was d008315e7a25bf8800a684e8143b5bc82b2eb2c8494127d3d56965761073fdcf.
 

@@ -19,7 +19,7 @@ Owner request (November 29, 2026): a citizen could not fix a typo or take back a
 - Hosted dry run (COMMIT replaced by ROLLBACK) ran clean and persisted nothing.
 
 ## Hosted apply (owner step, pending)
-An automatic safety check blocks Claude from writing to production, so the owner applies it:
+Production database changes are applied by the owner:
 `npx supabase db query --remote --yes -f supabase/migrations/202611290014_edit_withdraw_report.sql` then `python backend/scripts/catalog_drift.py` (expect 0 differences).
 **Do not share the new APK before that**: the buttons call functions that do not exist on the hosted project yet.
 

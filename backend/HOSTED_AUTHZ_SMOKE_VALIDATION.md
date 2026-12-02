@@ -1,6 +1,6 @@
 # Hardened authorization driver — hosted smoke, November 23, 2026
 
-Codex verified the ordinary-client authorization driver after CP-39/BG-014 merged, using source candidate `eb20b70ee2f4c67da83a0b4acd86c1c80b91de6f`. PRs #16, #17 and #18 were independently confirmed merged with green checks. This follow-up changes documentation only; no driver, runtime, migration, policy, secret or billing change was made by this run.
+Verified the ordinary-client authorization driver after CP-39/BG-014 merged, using source candidate `eb20b70ee2f4c67da83a0b4acd86c1c80b91de6f`. PRs #16, #17 and #18 were independently confirmed merged with green checks. This follow-up changes documentation only; no driver, runtime, migration, policy, secret or billing change was made by this run.
 
 ## Result
 
@@ -46,7 +46,7 @@ From the configured project root, with a fresh private work directory and an exi
 python backend/scripts/hosted_authz_probe.py --credentials <private accounts.json> --work <fresh private directory outside Git>
 ~~~
 
-Private evidence in the Codex task workspace: `work/hardened-authz-smoke-20261123-c01/` contains `baseline.json`, `console.log`, `authz-probe-ledger.json`, `authz-probe-result.json` and `independent-after.json`. The ledger contains identifiers/outcomes, not account passwords or tokens. Preserve this batch rather than overwriting it.
+Private evidence in the private task workspace: `work/hardened-authz-smoke-20261123-c01/` contains `baseline.json`, `console.log`, `authz-probe-ledger.json`, `authz-probe-result.json` and `independent-after.json`. The ledger contains identifiers/outcomes, not account passwords or tokens. Preserve this batch rather than overwriting it.
 
 ## Scope and next boundary
 

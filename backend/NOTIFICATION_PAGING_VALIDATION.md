@@ -2,13 +2,13 @@
 
 ## Final-build rerun — November 23, 2026
 
-Codex reran `HostedNotificationPagingTest` after Claude's shared Auth/request changes, on candidate `1a387476bd0b7892f480781d41468e4e22384376`. App SHA-256: `7c43e7794a2e9a7b094da18a6b3aeafd71eb333459223644b5add9c52f98c149`; test APK: `6956221dbf62cfe1eb1b8bdd47bfbe205e8f6681d74bd1f980805d5b01506fad`. Only the isolated API 36 emulator `emulator-5556` was addressed.
+Reran `HostedNotificationPagingTest` after the shared Auth/request changes, on candidate `1a387476bd0b7892f480781d41468e4e22384376`. App SHA-256: `7c43e7794a2e9a7b094da18a6b3aeafd71eb333459223644b5add9c52f98c149`; test APK: `6956221dbf62cfe1eb1b8bdd47bfbe205e8f6681d74bd1f980805d5b01506fad`. Only the isolated API 36 emulator `emulator-5556` was addressed.
 
 The guarded PowerShell runner passed **1/1 in 25.845 s**. A new synthetic report and 123 equal-timestamp notices supplied the initial 100-row window. After the emulator reached its host checkpoint, 11 higher-ID notices were inserted. Fresh independent SQL arrays matched the initial 100, refreshed 100 and complete 149 rows, including all 134 fixtures without gaps/duplicates. The older-notice component callback opened the expected report, its read RPC was acknowledged, and both a separate SQL query and the test refresh verified persistence. Fixture outbox count remained zero. This rerun did not repeat the earlier ordinary-client access-control probe or phone navigation checks below.
 
 All 134 notices and their report were removed along with the separate feed test's 97 reports by guarded, exact-ID transactional cleanup. Counts and full-row fingerprints of all 12 saved tables matched the pre-batch baseline, including the original 15 notice rows/read states, 36 reports, two devices and 45 Storage objects. No cleanup remains. No phone, attachment, deployment, migration, secret or billing change; the test locally signed out its own session and the owned emulator was stopped.
 
-Private evidence: `work/paging-final-20261123-b01/ledger.json`, `notice-oracle.json`, `notice-test.log`, `cleanup.sql` and `result-and-cleanup.json` in the Codex task workspace. Test runtime includes the host handshake; no delivery-latency or field acceptance claim is made. The sections below retain historical results.
+Private evidence: `work/paging-final-20261123-b01/ledger.json`, `notice-oracle.json`, `notice-test.log`, `cleanup.sql` and `result-and-cleanup.json` in the private task workspace. Test runtime includes the host handshake; no delivery-latency or field acceptance claim is made. The sections below retain historical results.
 
 Status: **verified on hosted Supabase, the isolated emulator and the ordinary TECNO app**, November 22, 2026. Base main is 708b466 (PR #1 merged). Branch: backend/notification-pagination-validation; [PR #2](https://github.com/ahmya19/Mobile_Comp_FrontEnd/pull/2) is merged into main at 066e6ae. The app runtime, schema and server functions were unchanged in this batch.
 
@@ -40,7 +40,7 @@ The actual Notifications screen required two Load older notifications actions to
 
 The phone stayed powered on and awake. User-requested USB stay-awake **2** remains enabled; no screen-off, phone shutdown or reboot test was run. Wi-Fi/airplane settings and per-app OEM exemption were retained. The phone was returned to PinPoint Home.
 
-An old UnknownHostException banner was visible while loaded notification rows were displayed, then absent after app restart. Its origin was not timed; this is a feedback/UX observation for Claude, not evidence that the successful hosted operations failed. Keep it in whole-app UI review.
+An old UnknownHostException banner was visible while loaded notification rows were displayed, then absent after app restart. Its origin was not timed; this is a feedback/UX observation, not evidence that the successful hosted operations failed. Keep it in whole-app UI review.
 
 ## Cleanup and final checks
 
@@ -65,4 +65,4 @@ The runner rejects physical serials, repository-local credentials/output and exi
 
 ## Continuation
 
-CP-14's hosted-paging gap is closed for these scenarios. Retry/read-rollback fault injection remains covered by the existing local tests; this batch did not inject live server faults. Claude still owns reference-based UI/UX mirroring and whole-app/backend regression. The private continuation prompt is PinPoint-Codex-to-Claude-CP14-Handoff.md in the user's Documents folder, copied to the task's outputs directory. It records current private evidence paths, actual Codex quota snapshots and remaining project work without secret values.
+CP-14's hosted-paging gap is closed for these scenarios. Retry/read-rollback fault injection remains covered by the existing local tests; this batch did not inject live server faults. Reference-based UI/UX mirroring and whole-app/backend regression remain open. Private evidence paths are kept outside the repository.

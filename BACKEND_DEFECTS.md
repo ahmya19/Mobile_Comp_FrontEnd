@@ -2,7 +2,7 @@
 
 ## BG-001 — ordinary-app background report upload delayed
 
-Owner: Codex. Status: **Device-specific mitigation verified** on the configured TECNO; broader CP-25 acceptance remains open. Claude must retain restricted and unrestricted OEM-policy cases in whole-app/backend regression.
+Owner: Backend. Status: **Device-specific mitigation verified** on the configured TECNO; broader CP-25 acceptance remains open. Keep restricted and unrestricted OEM-policy cases in whole-app/backend regression.
 
 On the TECNO CL8 / Android 15, ordinary-form report/photo submissions survive offline saving but can remain unsent after validated connectivity while PinPoint is on Home. The baseline cellular observation had no report for at least 256.324 seconds after validation. After the separate BG-002 correction, the clean Wi-Fi observation still had no report for 263.945 seconds after validation. Workers had zero attempts; eventual recovery is not a timely automatic-delivery pass.
 
@@ -18,7 +18,7 @@ Six additional synthetic fixtures were verified once with matching decoded photo
 
 ## BG-002 — empty restoration job blocks an expedited report
 
-Owner: Codex. Status: **Fixed in 2c94c80**, verified locally and at the corrected phone queue boundary. This does not close BG-001.
+Owner: Backend. Status: **Fixed in 2c94c80**, verified locally and at the corrected phone queue boundary. This does not close BG-001.
 
 First candidate 8691cbd enqueued an ordinary empty drain on account restoration. A subsequent offline submission's expedited work became BLOCKED behind it. The new restoration-then-submit regression reproduced this with Restoration must not add an empty predecessor expected:<1> but was:<2> (the assertion's exact unmodified text is retained in the private test log).
 
@@ -28,13 +28,13 @@ Detailed evidence, timestamps, endpoint limits and source links: [backend/BACKGR
 
 ## BG-003 — reports at one coordinate could not be opened from the map
 
-Owner: Claude implemented the backend-integration fix; Codex verified the phone follow-up. Status: **Fixed and verified locally, on the hosted emulator and on the ordinary TECNO phone**.
+Owner: Backend integration fix, with a separate phone follow-up verification. Status: **Fixed and verified locally, on the hosted emulator and on the ordinary TECNO phone**.
 
 Hosted data has 11 reports at exactly 13.78, 121.07. Tapping that point opened only the first rendered feature, so the other ten were unreachable from the map. SMS reports will stack the same way, since each barangay has a single centroid. Reproduction before the fix: `MapIntegrationTest#stackedMarkersOfferAChooserSoEveryReportIsReachable` failed with `ComposeTimeoutException: Condition still not satisfied after 10000 ms` waiting for a chooser. `ReportMap` opens one report directly and shows a chooser when several markers are hit. The ordinary TECNO pass matched all 11 chooser rows to SQL and selected the oldest report, whose full details matched; Back returned to Map. Existing session and hosted report/notification fingerprints were preserved. Evidence and limits: [backend/MAP_HOSTED_NAVIGATION_VALIDATION.md](backend/MAP_HOSTED_NAVIGATION_VALIDATION.md). The initial chooser's 25-entry cap is removed by BG-004 below; the phone pass itself does not establish larger-stack or outdoor GPS acceptance.
 
 ## BG-004 — stacked chooser discarded loaded reports after entry 25
 
-Owner: Codex. Status: **Fixed and verified on the isolated emulator**, physical phone deliberately untouched while the user was using it.
+Owner: Backend. Status: **Fixed and verified on the isolated emulator**, physical phone deliberately untouched while the user was using it.
 
 The native map rendered all 26 report IDs but the chooser retained only 25 via hits.take(25), making older loaded reports unreachable. The new regression failed with the expected 26-versus-25 chooser count. The fix keeps all loaded hits and uses a bounded LazyColumn with stable report-ID keys. Final native checks cover report 26, a 75-report stack, Cancel/reopen and selection of report 75; existing small-stack, map filter, form pin and notification regressions also pass (6/6 combined). Ten JVM tests and builds pass; lint 0 errors/34 warnings. No hosted data, schema, dependency or phone changes. Details and remaining acceptance limits: [backend/MAP_STACK_VALIDATION.md](backend/MAP_STACK_VALIDATION.md).
 
