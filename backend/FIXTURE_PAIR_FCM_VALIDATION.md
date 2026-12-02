@@ -42,7 +42,7 @@ Cleanup passed: the one report and its seven status notifications/history/outbox
 
 An extra Auth check found one older fixture-citizen session predating a01. After verifying the dedicated fixture label, citizen role and zero registrations, ordinary Auth global sign-out closed only that fixture citizen's sessions (HTTP 204); the cleanup token was then already-invalid, as expected. Independent Auth read: zero sessions for either fixture identity. Shared demo accounts were unaffected. Emulator diagnostic properties/files were cleared and only the owned emulator was stopped. No phone command was issued.
 
-Private evidence lives outside Git under the Codex workspace's `work/fixture-pair-fcm-20261123-*` folders (ledger, matrix, logs and the explicit network-intervention receipt). Account IDs, passwords, tokens and installation identifiers are omitted from this report.
+Private evidence lives outside Git under the private workspace's `work/fixture-pair-fcm-20261123-*` folders (ledger, matrix, logs and the explicit network-intervention receipt). Account IDs, passwords, tokens and installation identifiers are omitted from this report.
 
 ## Local verification
 

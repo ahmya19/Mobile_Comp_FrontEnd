@@ -1,6 +1,6 @@
 # PinPoint backend and Android setup
 
-The active backend is **Supabase Free**: Auth, PostgreSQL, private Storage and Edge Functions. Firebase supplies **FCM only**. The user selected this approach because the project has no budget. Do not attach billing, enable Blaze, or deploy Firebase Storage/Functions. The earlier Firebase implementation remains in Git commit 70d84e9 for reference.
+The active backend is **Supabase Free**: Auth, PostgreSQL, private Storage and Edge Functions. Firebase supplies **FCM only**. The team selected this approach because the project has no budget. Do not attach billing, enable Blaze, or deploy Firebase Storage/Functions. The earlier Firebase implementation remains in Git commit 70d84e9 for reference.
 
 Progress and acceptance conditions: [CHECKPOINTS.md](../CHECKPOINTS.md). The existing Kotlin/Compose frontend is preserved.
 
