@@ -18,7 +18,7 @@ The user is the group's final decision-maker. These answers are final; they are 
 | 10 | Spare Android gateway phone/SIM (owned by the user); adapter already implemented; receiver stays fail-closed | **Pending** hardware verification and gateway secrets. | `backend/README.md` |
 | 11 | Disposable **Supabase Free** project for a real fresh restore, only if $0 and quota allow; isolate CLI links | **Pending**; see "Restore project" below. | `MIGRATION_REPLAY_VALIDATION.md` |
 | 12 | Phone unavailable until released; owned emulator only | Respected during CP-43. The user expects the phone to be available for the next completion batch; use it when actually connected and released, otherwise continue independently. | |
-| 13 | Final UI reference: `C:\Users\USER\Downloads\PinPoint-Citizen-App.pdf` (10 pages); inventory every screen/action/state; document differences (camera, draft, delete) | Reference recorded. Inventory/reconciliation is **Pending**, included in Claude's heavy whole-app completion assignment. | |
+| 13 | Final UI reference: `C:\Users\USER\Downloads\PinPoint-Citizen-App.pdf` (10 pages); inventory every screen/action/state; document differences (camera, draft, delete) | Reference recorded. Inventory/reconciliation is **Pending**, included in the whole-app completion work. | |
 | 14 | User owns the team's free SMTP account and the spare gateway phone/SIM; explain steps in plain language, never ask for secrets in chat | Prepared; see "What the owner must do" below. | |
 
 ## Deployment state — migrations 010 and 011 are live
