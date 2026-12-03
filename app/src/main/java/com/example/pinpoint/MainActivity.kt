@@ -10,8 +10,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
-import com.example.pinpoint.screens.AppNavigation
 import com.example.pinpoint.ui.theme.PinPointTheme
+import com.example.pinpoint.ui.navigation.AppNavigation
 
 class MainActivity : ComponentActivity() {
     private var pendingReportId by mutableStateOf<String?>(null)

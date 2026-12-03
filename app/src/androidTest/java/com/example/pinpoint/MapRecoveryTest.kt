@@ -13,9 +13,6 @@ import androidx.test.espresso.action.Press
 import androidx.test.espresso.action.Tap
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.pinpoint.data.*
-import com.example.pinpoint.screens.MapScreen
-import com.example.pinpoint.screens.MapTiles
 import org.hamcrest.Matcher
 import org.junit.After
 import org.junit.Assert.*
@@ -25,6 +22,11 @@ import org.junit.runner.RunWith
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import com.example.pinpoint.data.model.Report
+import com.example.pinpoint.data.model.ReportFilter
+import com.example.pinpoint.data.repository.ReportFeedState
+import com.example.pinpoint.ui.map.MapScreen
+import com.example.pinpoint.ui.map.MapTiles
 
 /** Map error/recovery behavior with native MapLibre. Local fixtures and a loopback tile server only: public tile and
  *  API services are never stressed. Does not claim offline tiles (only an HTTP cache of visited tiles exists). */

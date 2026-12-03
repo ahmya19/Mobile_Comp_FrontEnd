@@ -10,9 +10,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.longClick
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
-import com.example.pinpoint.data.*
-import com.example.pinpoint.screens.NotificationsScreen
-import com.example.pinpoint.screens.ReportScreen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -20,6 +17,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.maplibre.android.maps.MapView
+import com.example.pinpoint.data.model.NotificationPage
+import com.example.pinpoint.data.model.ReportCursor
+import com.example.pinpoint.data.model.ReportNotification
+import com.example.pinpoint.data.repository.NotificationFeed
+import com.example.pinpoint.ui.notifications.NotificationsScreen
+import com.example.pinpoint.ui.report.ReportScreen
 
 /** Local fixtures only: no Supabase sign-in, report submission or notification writes. */
 @RunWith(AndroidJUnit4::class)

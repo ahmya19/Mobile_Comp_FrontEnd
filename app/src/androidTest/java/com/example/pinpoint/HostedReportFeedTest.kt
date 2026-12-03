@@ -3,7 +3,6 @@ package com.example.pinpoint
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.pinpoint.data.*
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,6 +13,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
+import com.example.pinpoint.data.model.ReportFilter
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.data.repository.PinPointRepository
+import com.example.pinpoint.data.repository.ReportFeed
 
 /** Host-seeded, opt-in checks. Only ordinary authenticated reads run in the emulator. */
 @RunWith(AndroidJUnit4::class)

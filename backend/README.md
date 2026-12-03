@@ -2,7 +2,7 @@
 
 The active backend is **Supabase Free**: Auth, PostgreSQL, private Storage and Edge Functions. Firebase supplies **FCM only**. The team selected this approach because the project has no budget. Do not attach billing, enable Blaze, or deploy Firebase Storage/Functions. The earlier Firebase implementation remains in Git commit 70d84e9 for reference.
 
-Progress and acceptance conditions: [CHECKPOINTS.md](../CHECKPOINTS.md). The existing Kotlin/Compose frontend is preserved.
+Progress and acceptance conditions: [docs/dev-log/CHECKPOINTS.md](../docs/dev-log/CHECKPOINTS.md). The existing Kotlin/Compose frontend is preserved.
 
 ## How the app communicates
 
@@ -94,7 +94,7 @@ For a new deployment, after migration and function deployment, put its API URL a
 
 ## Accounts and roles
 
-Android confirmation-code and resend screens are implemented and tested. The user chose to continue with demo accounts; provider setup and real email receipt remain pending. [CP-08 email setup and evidence](EMAIL_CONFIRMATION.md) includes the prepared signup template and free SMTP recommendation. Publish that template before real code-based registration testing.
+Android confirmation-code and resend screens are implemented and tested. The user chose to continue with demo accounts; provider setup and real email receipt remain pending. [CP-08 email setup and evidence](../docs/guides/EMAIL_CONFIRMATION.md) includes the prepared signup template and free SMTP recommendation. Publish that template before real code-based registration testing.
 
 Two disposable prototype accounts exist, one citizen and one official assigned to Alangilan. Credentials are kept outside Git in this machine's private test fixtures; they are not included in handoff files. These accounts were created with dashboard auto-confirm, so they do not prove public confirmation email delivery. Supabase's default email service sends only to organization-team addresses and currently allows two emails per hour. Registration emails for other addresses need custom SMTP; that setup remains CP-08. Existing confirmed accounts work for the emulator rehearsal without it. See [Supabase SMTP requirements](https://supabase.com/docs/guides/auth/auth-smtp).
 
@@ -141,9 +141,9 @@ Parser and server tests do not prove carrier delivery. Hardware integration and 
 
 ## Verification and limitations
 
-Ten phone offline-recovery samples are now recorded, including seven approved trials using generated photos and the existing queue. Every new report/photo was ultimately recovered once. One planned mobile run used Wi-Fi; another background observer stalled and recovered only after reopening, so automatic-latency acceptance remains open. [Phone results](CP25_PHONE_TESTS.md) and the [PowerShell 7 measurement runner](PHONE_TRIAL_RUNNER.md) retain these exceptions. A later unattended comparison identified a separate TECNO Battery Lab restriction: with PinPoint set to No Restrictions, existing WorkManager uploads passed awake and screen-off Wi-Fi checks (~1.3 s from observed availability), while the reverse control reproduced freezing. See [Android background setup](ANDROID_BACKGROUND_SETUP.md). This device-specific mitigation does not close the remaining proposal measurements. The user authorized the project-specific unattended phone batch; keep later operations within their agreed scope.
+Ten phone offline-recovery samples are now recorded, including seven approved trials using generated photos and the existing queue. Every new report/photo was ultimately recovered once. One planned mobile run used Wi-Fi; another background observer stalled and recovered only after reopening, so automatic-latency acceptance remains open. [Phone results](../docs/test-reports/CP25_PHONE_TESTS.md) and the [PowerShell 7 measurement runner](../docs/guides/PHONE_TRIAL_RUNNER.md) retain these exceptions. A later unattended comparison identified a separate TECNO Battery Lab restriction: with PinPoint set to No Restrictions, existing WorkManager uploads passed awake and screen-off Wi-Fi checks (~1.3 s from observed availability), while the reverse control reproduced freezing. See [Android background setup](../docs/guides/ANDROID_BACKGROUND_SETUP.md). This device-specific mitigation does not close the remaining proposal measurements. The user authorized the project-specific unattended phone batch; keep later operations within their agreed scope.
 
-For the sequential citizen/official UI rehearsal on one emulator, see [emulator testing](EMULATOR_TESTING.md). Physical-phone testing can remain deferred while this workflow runs.
+For the sequential citizen/official UI rehearsal on one emulator, see [emulator testing](../docs/guides/EMULATOR_TESTING.md). Physical-phone testing can remain deferred while this workflow runs.
 
 ~~~powershell
 cd backend
@@ -154,14 +154,14 @@ npm run check:edge
 
 Backend tests run the actual PostgreSQL migrations in PGlite with simulated Auth/Storage schemas. They test business constraints and access control; they do not replace testing the hosted PostgREST, Storage or Google services. Android checkpoint instrumentation is in BackendCheckpointTest.kt; its phases require explicit test credentials passed privately by the host, not committed passwords.
 
-[Backend CI](CONTINUOUS_INTEGRATION.md) runs the isolated backend suite and Edge type checks on GitHub pull requests without cloud credentials or device access. Hosted integration and device acceptance retain their separate evidence.
+[Backend CI](../docs/guides/CONTINUOUS_INTEGRATION.md) runs the isolated backend suite and Edge type checks on GitHub pull requests without cloud credentials or device access. Hosted integration and device acceptance retain their separate evidence.
 
-The latest evidence, exact failed checks and next actions live in CHECKPOINTS.md and backend/VERIFICATION.md. Do not equate successful compilation with completion of device, SMS or user-study targets.
+The latest evidence, exact failed checks and next actions live in docs/dev-log/CHECKPOINTS.md and docs/test-reports/VERIFICATION.md. Do not equate successful compilation with completion of device, SMS or user-study targets.
 
-For the citizen-form → official status UI → citizen notification workflow, see [emulator rehearsal](EMULATOR_TESTING.md). The runner defaults to emulators; phone use needs the user's approval and the explicit AllowPhysicalDevice switch.
+For the citizen-form → official status UI → citizen notification workflow, see [emulator rehearsal](../docs/guides/EMULATOR_TESTING.md). The runner defaults to emulators; phone use needs the user's approval and the explicit AllowPhysicalDevice switch.
 
 Supabase advisories flag authenticated SECURITY DEFINER functions. These RPCs are intentional and use an empty search_path with explicit owner/role checks and restricted grants. Review every new RPC against these constraints. [Advisor reference](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
 
 The table inventory also warns that four private-schema tables have RLS disabled. Live has_schema_privilege and has_table_privilege checks confirmed anon and authenticated cannot use the private schema or read officials; API probes rejected the private, net and vault schemas. SQL tests deny direct access. All exposed public tables have RLS. The advisor also flags disabled leaked-password protection, which requires Pro or above and remains outside this Free project's budget. See [password security](https://supabase.com/docs/guides/auth/password-security). Review these boundaries before changing schema exposure or grants.
 
-Hosted notification pagination and ordinary-phone read persistence are now verified; see [CP-14 protocol/evidence](NOTIFICATION_PAGING_VALIDATION.md). Its hosted integration runner is opt-in and emulator-only; fixture creation/cleanup stays on the host.
+Hosted notification pagination and ordinary-phone read persistence are now verified; see [CP-14 protocol/evidence](../docs/test-reports/NOTIFICATION_PAGING_VALIDATION.md). Its hosted integration runner is opt-in and emulator-only; fixture creation/cleanup stays on the host.

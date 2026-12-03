@@ -3,13 +3,13 @@ package com.example.pinpoint
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.pinpoint.data.Report
-import com.example.pinpoint.data.ReportDraft
-import com.example.pinpoint.screens.ReportDetailsScreen
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.example.pinpoint.data.model.Report
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.ui.details.ReportDetailsScreen
 
 /** CP-60: the owner's "Your report" card on Report Details. No network. */
 @RunWith(AndroidJUnit4::class)

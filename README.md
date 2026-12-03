@@ -129,11 +129,28 @@ These are single-device results on the build tested. Later features (province-wi
 | Path | Contents |
 |---|---|
 | `app/` | Android app, unit tests (`src/test`) and instrumentation tests (`src/androidTest`) |
-| `backend/` | Backend tests, hosted-check scripts, and validation documents |
+| `backend/` | Backend tests and hosted-check scripts |
 | `supabase/` | Database migrations, Edge Functions, email templates |
 | `docs/images/` | Logo and screenshots used in this README |
-| `CHECKPOINTS.md` | Progress log with a link to the evidence for each step |
-| `BACKEND_DEFECTS.md` | Defect log with fixes and verification |
+| `docs/guides/` | Setup, testing and demo guides |
+| `docs/test-reports/` | Validation reports for each tested feature |
+| `docs/dev-log/` | Progress log (`CHECKPOINTS.md`) and defect log (`BACKEND_DEFECTS.md`) |
+
+App source, `app/src/main/java/com/example/pinpoint/`:
+
+| Package | Contents |
+|---|---|
+| `MainActivity.kt` | App entry point |
+| `data/model/` | Data classes: `Report`, `Citizen`, filters, the list of Batangas cities |
+| `data/remote/` | Supabase connection (`SupabaseBackend`) and sign-in (`SupabaseAuth`) |
+| `data/local/` | On-phone storage: offline report queue (`ReportQueue`) and saved session |
+| `data/repository/` | Report and notification loading, filtering and paging |
+| `sync/` | Background upload workers and Wi-Fi-only resumable photo upload |
+| `push/` | Firebase push notifications and device registration |
+| `media/` | Photo compression and camera capture files |
+| `util/` | Password strength, SMS message format, user-facing error text |
+| `viewmodel/` | `PinPointViewModel`, which connects the screens to the data |
+| `ui/` | Screens grouped by feature (`auth`, `home`, `report`, `details`, `map`, `myreports`, `notifications`, `profile`, `sms`, `onboarding`), plus `navigation`, shared `components` and `theme` |
 
 ## Build and run
 
@@ -160,7 +177,7 @@ To try it, copy the APK to an Android phone, allow installs from that source, op
 cd backend && npm install && npm test
 ```
 
-Instrumentation tests run on a device or emulator with `adb shell am instrument`. See [backend/README.md](backend/README.md) for the commands and the hosted test setup.
+Instrumentation tests run on a device or emulator with `adb shell am instrument`. See [backend/README.md](backend/README.md) and [docs/guides/](docs/guides/) for the commands and the hosted test setup.
 
 ## Database changes
 
@@ -172,7 +189,7 @@ Migrations are in `supabase/migrations`, applied in order. The hosted project's 
 
 **Not done yet:** live SMS gateway (needs a spare phone and SIM), outdoor GPS accuracy test, usability (SUS) survey, signed release build, and a web admin dashboard (future work).
 
-More detail: [backend/README.md](backend/README.md) for architecture and database contracts, [CHECKPOINTS.md](CHECKPOINTS.md), and [BACKEND_DEFECTS.md](BACKEND_DEFECTS.md).
+More detail: [backend/README.md](backend/README.md) for architecture and database contracts, [docs/dev-log/CHECKPOINTS.md](docs/dev-log/CHECKPOINTS.md), and [docs/dev-log/BACKEND_DEFECTS.md](docs/dev-log/BACKEND_DEFECTS.md).
 
 ## Team
 

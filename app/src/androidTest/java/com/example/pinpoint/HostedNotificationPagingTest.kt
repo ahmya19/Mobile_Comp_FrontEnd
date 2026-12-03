@@ -8,10 +8,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.pinpoint.data.NotificationFeed
-import com.example.pinpoint.data.PinPointRepository
-import com.example.pinpoint.data.SupabaseBackend
-import com.example.pinpoint.screens.NotificationsScreen
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -27,6 +23,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.data.repository.NotificationFeed
+import com.example.pinpoint.data.repository.PinPointRepository
+import com.example.pinpoint.ui.notifications.NotificationsScreen
 
 /** Opt-in hosted reads/mark-read on an isolated emulator. Fixture creation stays on the host. */
 @RunWith(AndroidJUnit4::class)

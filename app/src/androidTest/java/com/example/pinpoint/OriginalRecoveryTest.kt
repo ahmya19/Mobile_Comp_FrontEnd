@@ -18,13 +18,6 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.workDataOf
 import com.example.pinpoint.FakeSupabaseServer.Rpc
-import com.example.pinpoint.data.OriginalLink
-import com.example.pinpoint.data.OriginalUploadWorker
-import com.example.pinpoint.data.QueuedReport
-import com.example.pinpoint.data.ReportDraft
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.SupabaseBackend
-import com.example.pinpoint.data.WifiOriginals
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -48,6 +41,13 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
+import com.example.pinpoint.data.local.QueuedReport
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.sync.OriginalLink
+import com.example.pinpoint.sync.OriginalUploadWorker
+import com.example.pinpoint.sync.WifiOriginals
 
 /**
  * Crash-boundary matrix for the ORIGINAL-photo resumable upload (TUS) and its attach step. LOGIC TESTS ONLY: the resumable-upload

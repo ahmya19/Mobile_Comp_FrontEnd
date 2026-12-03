@@ -10,10 +10,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import com.example.pinpoint.data.SupabaseBackend
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.example.pinpoint.data.remote.SupabaseBackend
 
 /** Signs the real app in or out of the live backend through the real UI so a host script can exercise real FCM.
  *  Phases: signin (credentials via instrumentation args, never printed), signout, and destroy. */

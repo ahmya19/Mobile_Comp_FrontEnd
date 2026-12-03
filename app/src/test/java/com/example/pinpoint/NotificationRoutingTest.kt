@@ -1,9 +1,9 @@
 package com.example.pinpoint
 
-import com.example.pinpoint.data.notificationTargetAllowed
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.example.pinpoint.push.notificationTargetAllowed
 
 class NotificationRoutingTest {
     @Test fun onlyTheRecipientAccountMayOpenANotification() {

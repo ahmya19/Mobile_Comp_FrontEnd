@@ -6,7 +6,6 @@ import android.media.ExifInterface
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.pinpoint.data.PhotoCompressor
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -14,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.Random
+import com.example.pinpoint.media.PhotoCompressor
 
 /** Generated media only; local files, no network. */
 @RunWith(AndroidJUnit4::class)

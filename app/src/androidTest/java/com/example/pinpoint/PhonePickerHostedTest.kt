@@ -14,8 +14,6 @@ import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.SupabaseBackend
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -23,6 +21,8 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.remote.SupabaseBackend
 
 /** Opt-in, hosted: uses the app's EXISTING real session (never signs in/out), the REAL system photo picker and one
  *  synthetic generated image, submits one labelled report with a compressed photo and reports its queued copy's SHA-256

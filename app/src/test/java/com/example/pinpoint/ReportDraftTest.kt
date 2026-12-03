@@ -1,8 +1,8 @@
 package com.example.pinpoint
 
-import com.example.pinpoint.data.ReportDraft
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import com.example.pinpoint.data.model.ReportDraft
 
 class ReportDraftTest {
     private val draft = ReportDraft("Road Damage", "A large pothole near the school.", "Main Road", "Alangilan")

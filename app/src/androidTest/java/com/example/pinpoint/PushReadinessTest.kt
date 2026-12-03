@@ -7,7 +7,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.pinpoint.data.SupabaseBackend
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.messaging.FirebaseMessaging
 import org.json.JSONObject
@@ -16,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import com.example.pinpoint.data.remote.SupabaseBackend
 
 /** Opt-in read-only diagnostic; private receipt contains booleans and a token digest, never credentials. */
 @RunWith(AndroidJUnit4::class)

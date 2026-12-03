@@ -8,9 +8,6 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import com.example.pinpoint.data.ReportDraft
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.SupabaseBackend
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
@@ -21,6 +18,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.data.remote.SupabaseBackend
 
 /** Host runner invokes phases around a real emulator process/network restart. */
 @RunWith(AndroidJUnit4::class)
@@ -122,7 +122,7 @@ class BackendCheckpointTest {
                 val description=backend.json("rest/v1/reports?id=eq.$id&select=description").asJsonArray.first().asJsonObject["description"].asString
                 val token=com.google.firebase.messaging.FirebaseMessaging.getInstance().token.await()
                 val installation=requireNotNull(context.getSharedPreferences("pinpoint_device",0).getString("id",null))
-                com.example.pinpoint.data.PinPointRepository(backend).registerDevice(installation,token)
+                com.example.pinpoint.data.repository.PinPointRepository(backend).registerDevice(installation,token)
                 if(foreground) compose.waitUntil(30000){compose.onAllNodesWithText("Quick Report").fetchSemanticsNodes().isNotEmpty()}
                 println("PINPOINT_READY_FOR_PUSH=$id")
                 saved.edit().putBoolean("ready_for_push",true).commit()
@@ -155,12 +155,12 @@ class BackendCheckpointTest {
                 file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG,100,it) };bitmap.recycle()
                 assertTrue("Fixture must span two TUS chunks",file.length()>6L*1024*1024 && file.length()<=10485760)
                 val draft=ReportDraft("Road Damage","Resumable upload checkpoint fixture.","Test main road","Alangilan")
-                com.example.pinpoint.data.PinPointRepository(backend).submit(id,draft,null)
+                com.example.pinpoint.data.repository.PinPointRepository(backend).submit(id,draft,null)
                 saved.edit().putString("original_report",id).commit()
-                val item=com.example.pinpoint.data.QueuedReport(id,requireNotNull(backend.auth.currentUser).id,backend.url,draft,null,"Synced",null,0,
+                val item=com.example.pinpoint.data.local.QueuedReport(id,requireNotNull(backend.auth.currentUser).id,backend.url,draft,null,"Synced",null,0,
                     file.absolutePath,"image/jpeg","Uploading on Wi-Fi")
                 try {
-                    com.example.pinpoint.data.WifiOriginals(context,backend).upload(item,onProgress={ offset ->
+                    com.example.pinpoint.sync.WifiOriginals(context,backend).upload(item,onProgress={ offset ->
                         saved.edit().putLong("original_offset",offset).commit()
                         throw kotlinx.coroutines.CancellationException("Checkpoint interruption after acknowledged chunk")
                     }) { session -> saved.edit().putString("original_session",session).commit() }
@@ -174,19 +174,19 @@ class BackendCheckpointTest {
                 val id=requireNotNull(saved.getString("original_report",null))
                 val file=File(context.filesDir,"checkpoint-original.jpg")
                 val draft=ReportDraft("Road Damage","Resumable upload checkpoint fixture.","Test main road","Alangilan")
-                val item=com.example.pinpoint.data.QueuedReport(id,requireNotNull(backend.auth.currentUser).id,backend.url,draft,null,"Synced",null,0,
+                val item=com.example.pinpoint.data.local.QueuedReport(id,requireNotNull(backend.auth.currentUser).id,backend.url,draft,null,"Synced",null,0,
                     file.absolutePath,"image/jpeg","Waiting for Wi-Fi",requireNotNull(saved.getString("original_session",null)))
-                com.example.pinpoint.data.WifiOriginals(context,backend).upload(item) { session -> saved.edit().putString("original_session",session).commit() }
+                com.example.pinpoint.sync.WifiOriginals(context,backend).upload(item) { session -> saved.edit().putString("original_session",session).commit() }
                 backend.json("rest/v1/rpc/attach_original","POST",mapOf("p_report_id" to id))
-                val actual=com.example.pinpoint.data.WifiOriginals(context,backend).download("${item.ownerId}/$id/original")
+                val actual=com.example.pinpoint.sync.WifiOriginals(context,backend).download("${item.ownerId}/$id/original")
                 assertArrayEquals(file.readBytes(),actual)
                 saved.edit().remove("original_session").commit()
                 file.delete()
             }
             "paging"->{
-                val repo=com.example.pinpoint.data.PinPointRepository(backend)
-                val filter=com.example.pinpoint.data.ReportFilter(mine=true)
-                var cursor: com.example.pinpoint.data.ReportCursor?=null
+                val repo=com.example.pinpoint.data.repository.PinPointRepository(backend)
+                val filter=com.example.pinpoint.data.model.ReportFilter(mine=true)
+                var cursor: com.example.pinpoint.data.model.ReportCursor?=null
                 val ids=mutableListOf<String>()
                 do {
                     val page=repo.pageReports(filter,cursor,1)
@@ -211,7 +211,7 @@ class BackendCheckpointTest {
                 compose.onNodeWithText("Quick Report").assertExists()
             }
             "account-switch"->{
-                val repo=com.example.pinpoint.data.PinPointRepository(backend)
+                val repo=com.example.pinpoint.data.repository.PinPointRepository(backend)
                 val citizen=requireNotNull(backend.auth.currentUser).id
                 val installation=requireNotNull(context.getSharedPreferences("pinpoint_device",0).getString("id",null))
                 repo.removeDevice(installation)
@@ -222,7 +222,7 @@ class BackendCheckpointTest {
                 val official=requireNotNull(backend.auth.currentUser).id
                 assertNotEquals(citizen,official)
                 assertTrue(queue.items(official,backend.url).isEmpty())
-                assertTrue(repo.pageReports(com.example.pinpoint.data.ReportFilter(mine=true),null).reports.all { it.ownerId==official })
+                assertTrue(repo.pageReports(com.example.pinpoint.data.model.ReportFilter(mine=true),null).reports.all { it.ownerId==official })
                 try {
                     repo.submit(UUID.randomUUID().toString(),ReportDraft("Road Damage","Wrong account checkpoint fixture.","Main road","Alangilan"),null,citizen)
                     fail("Another account submitted the citizen's queued report")

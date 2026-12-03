@@ -6,9 +6,6 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import com.example.pinpoint.data.PinPointMessagingService
-import com.example.pinpoint.data.SupabaseBackend
-import com.example.pinpoint.data.cancelReportNotifications
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -18,6 +15,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.push.PinPointMessagingService
+import com.example.pinpoint.push.cancelReportNotifications
 
 /** SIMULATED delivery: payloads are handed straight to PinPointMessagingService (no Google FCM involved) because
  *  duplicate FCM delivery and a late payload after an account switch cannot be driven safely through the hosted route. */

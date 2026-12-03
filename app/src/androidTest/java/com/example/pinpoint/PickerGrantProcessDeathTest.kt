@@ -15,14 +15,14 @@ import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
-import com.example.pinpoint.data.PhotoCompressor
-import com.example.pinpoint.data.SupabaseBackend
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.media.PhotoCompressor
 
 /** Two instrumentation runs = two processes. Phase "pick" selects a synthetic image through the REAL system picker on the
  *  report form (loopback backend, isolated session, no hosted write) and records the picker URI. Phase "read" runs in a

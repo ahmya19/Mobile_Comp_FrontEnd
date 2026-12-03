@@ -1,12 +1,12 @@
 package com.example.pinpoint
 
-import com.example.pinpoint.data.Citizen
-import com.example.pinpoint.data.Report
-import com.example.pinpoint.data.allowedStatuses
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.example.pinpoint.data.model.Citizen
+import com.example.pinpoint.data.model.Report
+import com.example.pinpoint.data.model.allowedStatuses
 
 /** Official controls: visible only inside the official's authority, and only legal status moves are offered. */
 class OfficialControlsTest {

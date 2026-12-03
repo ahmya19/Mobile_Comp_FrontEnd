@@ -7,11 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.pinpoint.screens.OnboardingScreen
-import com.example.pinpoint.screens.OnboardingStore
-import com.example.pinpoint.screens.PermissionPrimerScreen
-import com.example.pinpoint.screens.PinPointSplashScreen
-import com.example.pinpoint.screens.ReportSuccessScreen
 import com.example.pinpoint.ui.theme.PinPointTheme
 import org.junit.After
 import org.junit.Assert.assertFalse
@@ -19,6 +14,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.example.pinpoint.ui.onboarding.OnboardingScreen
+import com.example.pinpoint.ui.onboarding.OnboardingStore
+import com.example.pinpoint.ui.onboarding.PermissionPrimerScreen
+import com.example.pinpoint.ui.onboarding.PinPointSplashScreen
+import com.example.pinpoint.ui.report.ReportSuccessScreen
 
 /** Deterministic UI tests for CP-54 Splash (1.1), 3-slide Onboarding (1.2), Permission Primer (1.7), and confirmation animation. */
 @RunWith(AndroidJUnit4::class)
