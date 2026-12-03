@@ -39,7 +39,7 @@
         </provider>
 
         <service
-                android:name=".data.PinPointMessagingService"
+                android:name=".push.PinPointMessagingService"
                 android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

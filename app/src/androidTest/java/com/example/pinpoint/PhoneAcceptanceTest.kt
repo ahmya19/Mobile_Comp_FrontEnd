@@ -9,10 +9,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.work.WorkManager
-import com.example.pinpoint.data.ReportDraft
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.ReportSyncWorker
-import com.example.pinpoint.data.SupabaseBackend
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
@@ -24,6 +20,10 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.Random
 import java.util.concurrent.TimeUnit
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.sync.ReportSyncWorker
 
 /**
  * Phase driver for the physical-phone acceptance cohorts (backend/scripts/phone_acceptance.py). Inert unless `-e phase`.

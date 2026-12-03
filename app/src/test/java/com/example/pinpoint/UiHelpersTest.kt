@@ -1,10 +1,10 @@
 package com.example.pinpoint
 
-import com.example.pinpoint.data.PasswordPolicy
-import com.example.pinpoint.data.SmsFormatHelper
-import com.example.pinpoint.screens.shortIssueCode
 import org.junit.Assert.*
 import org.junit.Test
+import com.example.pinpoint.ui.components.shortIssueCode
+import com.example.pinpoint.util.PasswordPolicy
+import com.example.pinpoint.util.SmsFormatHelper
 
 class UiHelpersTest {
     @Test fun passwordPolicyClassifiesStrengthAccurately() {

@@ -1,6 +1,5 @@
 package com.example.pinpoint
 
-import com.example.pinpoint.data.*
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -8,6 +7,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.*
 import org.junit.Test
+import com.example.pinpoint.data.model.NotificationPage
+import com.example.pinpoint.data.model.ReportCursor
+import com.example.pinpoint.data.model.ReportNotification
+import com.example.pinpoint.data.repository.NotificationFeed
 
 class NotificationFeedTest {
     private fun notice(number: Int)=ReportNotification(

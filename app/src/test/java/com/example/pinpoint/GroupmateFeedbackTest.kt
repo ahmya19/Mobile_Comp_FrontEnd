@@ -1,14 +1,14 @@
 package com.example.pinpoint
 
-import com.example.pinpoint.data.ProfileInput
-import com.example.pinpoint.data.SmsFormatHelper
-import com.example.pinpoint.data.UiText
-import com.example.pinpoint.data.barangayMatches
-import com.example.pinpoint.data.barangayPattern
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.example.pinpoint.data.model.ProfileInput
+import com.example.pinpoint.data.repository.barangayMatches
+import com.example.pinpoint.data.repository.barangayPattern
+import com.example.pinpoint.util.SmsFormatHelper
+import com.example.pinpoint.util.UiText
 
 /** CP-56: regressions reported by the two groupmates' testing round. */
 class GroupmateFeedbackTest {

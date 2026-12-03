@@ -11,12 +11,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.pinpoint.screens.ReportScreen
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.example.pinpoint.ui.report.ReportScreen
 
 /**
  * Real system permission dialog on the emulator, answered through the accessibility API (no extra library).

@@ -1,16 +1,16 @@
 package com.example.pinpoint
 
 import com.google.gson.Gson
-import com.example.pinpoint.data.BATANGAS_CITIES
-import com.example.pinpoint.data.Citizen
-import com.example.pinpoint.data.DEFAULT_CITY
-import com.example.pinpoint.data.PROVINCE
-import com.example.pinpoint.data.ReportDraft
-import com.example.pinpoint.data.SmsFormatHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.example.pinpoint.data.model.BATANGAS_CITIES
+import com.example.pinpoint.data.model.Citizen
+import com.example.pinpoint.data.model.DEFAULT_CITY
+import com.example.pinpoint.data.model.PROVINCE
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.util.SmsFormatHelper
 
 /** CP-57: the app covers the whole province of Batangas; every report carries a city or municipality. */
 class ProvinceScopeTest {

@@ -4,16 +4,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.pinpoint.FakeSupabaseServer.Row
 import com.example.pinpoint.FakeSupabaseServer.Rpc
-import com.example.pinpoint.data.PinPointRepository
-import com.example.pinpoint.data.ReportFeed
-import com.example.pinpoint.data.ReportFilter
-import com.example.pinpoint.data.SupabaseBackend
 import kotlinx.coroutines.*
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.example.pinpoint.data.model.ReportFilter
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.data.repository.PinPointRepository
+import com.example.pinpoint.data.repository.ReportFeed
 
 /** Read-path recovery of the report feed (what the map and lists render) against a loopback fake server. Local fault
  *  injection only: no hosted request, no public tile/API stress. Expected IDs come from the seeded rows, not the app. */

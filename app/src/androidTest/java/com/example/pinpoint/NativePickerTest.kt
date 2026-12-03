@@ -13,7 +13,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.UiDevice
-import com.example.pinpoint.data.SupabaseBackend
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -23,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.util.UUID
+import com.example.pinpoint.data.remote.SupabaseBackend
 
 /** Drives the REAL Android system picker (no stubbed activity result) against a loopback fake server. */
 @RunWith(AndroidJUnit4::class)
@@ -95,7 +95,7 @@ class NativePickerTest {
         if (confirm != null && device.currentPackageName == pkg) confirm.click()
         return pkg
     }
-    private fun queue() = com.example.pinpoint.data.ReportQueue.get(context)
+    private fun queue() = com.example.pinpoint.data.local.ReportQueue.get(context)
     private fun rows() = queue().items(server.userId("picker@native.test"), server.url)
     private fun resetQueue() { queue().writableDatabase.delete("queue", "project=?", arrayOf(server.url)) }
 
@@ -122,7 +122,7 @@ class NativePickerTest {
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, it) }
         assertTrue("${bounds.outWidth}x${bounds.outHeight}", maxOf(bounds.outWidth, bounds.outHeight) <= 1280 && bounds.outWidth > bounds.outHeight)
         // Restore connectivity: run the real sync worker against the fake server.
-        val result = runBlocking { androidx.work.testing.TestListenableWorkerBuilder<com.example.pinpoint.data.ReportSyncWorker>(context)
+        val result = runBlocking { androidx.work.testing.TestListenableWorkerBuilder<com.example.pinpoint.sync.ReportSyncWorker>(context)
             .setInputData(androidx.work.workDataOf("owner" to server.userId("picker@native.test"))).build().doWork() }
         assertEquals(androidx.work.ListenableWorker.Result.success(), result)
         assertEquals(listOf(server.userId("picker@native.test") to row.id), server.creations.toList())

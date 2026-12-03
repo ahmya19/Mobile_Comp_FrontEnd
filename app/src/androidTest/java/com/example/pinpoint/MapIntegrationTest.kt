@@ -15,8 +15,6 @@ import androidx.test.espresso.action.Tap
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.pinpoint.data.*
-import com.example.pinpoint.screens.MapScreen
 import org.hamcrest.Matcher
 import org.junit.Assert.*
 import org.junit.Rule
@@ -25,6 +23,11 @@ import org.junit.runner.RunWith
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import com.example.pinpoint.data.model.Report
+import com.example.pinpoint.data.model.ReportCursor
+import com.example.pinpoint.data.model.ReportFilter
+import com.example.pinpoint.data.repository.ReportFeedState
+import com.example.pinpoint.ui.map.MapScreen
 
 /** Local screen fixtures with native MapLibre rendering/hit-testing; no hosted writes or GPS. */
 @RunWith(AndroidJUnit4::class)

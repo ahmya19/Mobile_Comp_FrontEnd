@@ -6,7 +6,7 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 /*
  * Shared replay harness: builds an empty PostgreSQL (PGlite) with Supabase-shaped stubs and replays ALL nine
  * supabase/migrations files in order. Stubs prove SQL logic and call shapes only, not real pg_cron/pg_net/Vault
- * or hosted Auth/Storage behavior. See backend/MIGRATION_REPLAY_VALIDATION.md.
+ * or hosted Auth/Storage behavior. See docs/test-reports/MIGRATION_REPLAY_VALIDATION.md.
  */
 export const alice = '11111111-1111-4111-8111-111111111111';
 export const bob = '22222222-2222-4222-8222-222222222222';

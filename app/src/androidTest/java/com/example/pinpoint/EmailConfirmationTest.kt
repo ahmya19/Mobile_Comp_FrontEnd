@@ -5,8 +5,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.pinpoint.data.*
-import com.example.pinpoint.screens.EmailConfirmationScreen
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
@@ -16,6 +14,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.example.pinpoint.data.local.SessionStore
+import com.example.pinpoint.data.remote.BackendException
+import com.example.pinpoint.data.remote.PendingEmailConfirmation
+import com.example.pinpoint.data.remote.SupabaseAuth
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.ui.auth.EmailConfirmationScreen
 
 /** Fake Auth responses test session boundaries without sending email. One test
  * separately checks rejection at the real hosted verification endpoint. */

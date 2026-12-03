@@ -20,12 +20,6 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.workDataOf
 import com.example.pinpoint.FakeSupabaseServer.Refresh
 import com.example.pinpoint.FakeSupabaseServer.Rpc
-import com.example.pinpoint.data.PinPointMessagingService
-import com.example.pinpoint.data.ReportDraft
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.ReportSyncWorker
-import com.example.pinpoint.data.SupabaseBackend
-import com.example.pinpoint.data.cancelReportNotifications
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -38,6 +32,12 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.push.PinPointMessagingService
+import com.example.pinpoint.push.cancelReportNotifications
+import com.example.pinpoint.sync.ReportSyncWorker
 
 /**
  * Deterministic failure matrix for Auth/session handling and the durable queue. Everything talks to a loopback fake

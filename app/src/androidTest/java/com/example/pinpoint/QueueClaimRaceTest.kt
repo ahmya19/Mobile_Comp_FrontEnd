@@ -16,10 +16,6 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.workDataOf
 import com.example.pinpoint.FakeSupabaseServer.Rpc
-import com.example.pinpoint.data.ReportDraft
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.ReportSyncWorker
-import com.example.pinpoint.data.SupabaseBackend
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -30,6 +26,10 @@ import org.junit.runner.RunWith
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.sync.ReportSyncWorker
 
 /**
  * The sync worker lists the Queued rows once and then submits them one by one. A user may delete or edit an UNSENT row

@@ -10,9 +10,6 @@ import androidx.work.impl.WorkManagerImpl
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.ReportSyncWorker
-import com.example.pinpoint.data.OriginalUploadWorker
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -22,6 +19,9 @@ import org.junit.runner.RunWith
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.sync.OriginalUploadWorker
+import com.example.pinpoint.sync.ReportSyncWorker
 
 /** Local WorkManager scheduler tests. Upload execution is a probe, never a live API call. */
 @RunWith(AndroidJUnit4::class)

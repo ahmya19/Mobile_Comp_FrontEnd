@@ -9,11 +9,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.work.WorkManager
-import com.example.pinpoint.data.PinPointRepository
-import com.example.pinpoint.data.ReportDraft
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.SupabaseBackend
-import com.example.pinpoint.data.WifiOriginals
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
@@ -28,6 +23,11 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.Random
 import java.util.UUID
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.data.repository.PinPointRepository
+import com.example.pinpoint.sync.WifiOriginals
 
 /**
  * Opt-in REAL Wi-Fi-bound HTTPS TUS smoke against the deployed Supabase Storage endpoint (Batch 1A).

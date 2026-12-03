@@ -1,7 +1,5 @@
 package com.example.pinpoint
 
-import com.example.pinpoint.data.BackendException
-import com.example.pinpoint.data.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,6 +9,8 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.Locale
 import java.util.TimeZone
+import com.example.pinpoint.data.remote.BackendException
+import com.example.pinpoint.util.UiText
 
 class UiTextTest {
     private fun friendly(error: Throwable) = UiText.friendlyError(error)

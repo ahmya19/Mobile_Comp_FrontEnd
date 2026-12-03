@@ -17,8 +17,6 @@ import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
-import com.example.pinpoint.data.PinPointRepository
-import com.example.pinpoint.data.SupabaseBackend
 import kotlinx.coroutines.runBlocking
 import org.hamcrest.Matcher
 import org.json.JSONArray
@@ -36,6 +34,8 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import java.io.File
 import java.util.concurrent.TimeUnit
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.data.repository.PinPointRepository
 
 /** Ordinary official session, existing hosted reports and independent host SQL oracle. No report mutations. */
 @RunWith(AndroidJUnit4::class)

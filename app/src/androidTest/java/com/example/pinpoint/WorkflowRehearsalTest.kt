@@ -16,9 +16,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import com.example.pinpoint.data.PinPointRepository
-import com.example.pinpoint.data.ReportQueue
-import com.example.pinpoint.data.SupabaseBackend
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -29,6 +26,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.data.repository.PinPointRepository
 
 /** Runs the existing screens with both demo roles on one isolated emulator.
  * Only the system photo-picker result is stubbed; Auth, Storage, SQL and jobs are live. */

@@ -11,8 +11,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
-import com.example.pinpoint.data.*
-import com.example.pinpoint.screens.*
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -22,6 +20,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
+import com.example.pinpoint.data.local.ReportQueue
+import com.example.pinpoint.data.model.Citizen
+import com.example.pinpoint.data.model.ReportDraft
+import com.example.pinpoint.data.model.ReportNotification
+import com.example.pinpoint.data.remote.BackendException
+import com.example.pinpoint.data.remote.SupabaseBackend
+import com.example.pinpoint.media.CameraCaptureHelper
+import com.example.pinpoint.media.PhotoCompressor
+import com.example.pinpoint.ui.notifications.NotificationsScreen
+import com.example.pinpoint.ui.profile.ProfileScreen
 
 /** Covers Batch 2A: FileProvider camera URI + EXIF/GPS/cleanup, account-isolated durable drafts,
  *  policy-safe unsent queue edit/delete (refusing Synced/Sending), password recovery/change, and UI parity controls. */
