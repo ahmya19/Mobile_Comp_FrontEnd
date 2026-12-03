@@ -195,7 +195,7 @@ def run(a, creds):
     if os.path.exists(archive):
         raise SystemExit('Preserve the existing test archive before another run.')
     c = creds['citizen']
-    cmd = ('am instrument -w -r -e class com.example.pinpoint.HostedMapNavigationTest '
+    cmd = ('am instrument -w -r -e class com.example.pinpoint.ui.map.HostedMapNavigationTest '
            '-e allowHostedMapChecks true '
            f'-e citizen_email {shell_quote(c["email"])} -e citizen_password {shell_quote(c["password"])} '
            f'{PKG}.test/androidx.test.runner.AndroidJUnitRunner')

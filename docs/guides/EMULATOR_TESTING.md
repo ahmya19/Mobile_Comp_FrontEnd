@@ -49,7 +49,7 @@ Notification paging and form-map placement can be tested with local fixtures, wi
 
 ~~~powershell
 & "$env:ANDROID_HOME/platform-tools/adb.exe" -s emulator-5554 shell am instrument -w -r `
-  -e class com.example.pinpoint.NotificationAndMapUiTest `
+  -e class com.example.pinpoint.ui.notifications.NotificationAndMapUiTest `
   com.example.pinpoint.test/androidx.test.runner.AndroidJUnitRunner
 ~~~
 
@@ -59,7 +59,7 @@ CP-08 confirmation checks can also run without sending email. After installing b
 
 ~~~powershell
 & "$env:ANDROID_HOME/platform-tools/adb.exe" -s emulator-5554 shell am instrument -w -r `
-  -e class com.example.pinpoint.EmailConfirmationTest `
+  -e class com.example.pinpoint.data.remote.EmailConfirmationTest `
   com.example.pinpoint.test/androidx.test.runner.AndroidJUnitRunner
 ~~~
 
@@ -67,4 +67,4 @@ The six checks use an isolated encrypted test store and fake success/rate-limit 
 
 This is a sequential two-account emulator rehearsal, not two simultaneously signed-in physical phones. Existing separate push checks cover foreground/background FCM and notification taps. The emulator rehearsal checks notification history after the citizen signs back in. It does not establish actual GPS accuracy, cellular handoff/loss rates, carrier SMS delivery, a native gallery provider's permissions, or user-study scores.
 
-Results and limitations are recorded in [verification](../test-reports/VERIFICATION.md) and [checkpoints](../dev-log/CHECKPOINTS.md). Physical-phone testing remains deferred until the phones are available.
+Results and limitations are recorded in [verification](../qa/evaluation-report.md) and [checkpoints](../qa/progress-log.md). Physical-phone testing remains deferred until the phones are available.

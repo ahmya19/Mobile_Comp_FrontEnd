@@ -177,7 +177,9 @@ To try it, copy the APK to an Android phone, allow installs from that source, op
 cd backend && npm install && npm test
 ```
 
-Instrumentation tests run on a device or emulator with `adb shell am instrument`. See [backend/README.md](backend/README.md) and [docs/guides/](docs/guides/) for the commands and the hosted test setup.
+Tests sit in the same packages as the code they check, so `app/src/test/.../util/UiTextTest.kt` tests `util/UiText.kt`. Instrumentation tests (`app/src/androidTest`) are grouped the same way: `sync/` for the offline queue and uploads, `push/`, `media/`, `data/`, and `ui/<screen>/`; `support/` holds the fake Supabase server they share.
+
+Instrumentation tests run on a device or emulator with `adb shell am instrument`. See [backend/README.md](backend/README.md) and [docs/guides/](docs/guides) for the commands and the hosted test setup.
 
 ## Database changes
 
@@ -189,7 +191,17 @@ Migrations are in `supabase/migrations`, applied in order. The hosted project's 
 
 **Not done yet:** live SMS gateway (needs a spare phone and SIM), outdoor GPS accuracy test, usability (SUS) survey, signed release build, and a web admin dashboard (future work).
 
-More detail: [backend/README.md](backend/README.md) for architecture and database contracts, [docs/dev-log/CHECKPOINTS.md](docs/dev-log/CHECKPOINTS.md), and [docs/dev-log/BACKEND_DEFECTS.md](docs/dev-log/BACKEND_DEFECTS.md).
+## Documentation
+
+| Document | Description |
+|---|---|
+| [Backend overview](backend/README.md) | Architecture, database contracts and hosted test scripts |
+| [Evaluation report](docs/qa/evaluation-report.md) | Measured results and the acceptance work still open |
+| [Defect log](docs/qa/defect-log.md) | Every defect found, with cause and fix |
+| [Progress log](docs/qa/progress-log.md) | What was built and verified, in order |
+| [Feature test reports](docs/qa/reports/) | One report per tested feature (voting, offline sync, push, map, storage…) |
+| [Groupmate testing guide](docs/guides/GROUPMATE_TESTING_GUIDE.md) | How to install the APK and test the app on your own phone |
+| [Approved decisions](docs/guides/APPROVED_DECISIONS.md) | Scope and policy decisions (province scope, official areas, voting thresholds) |
 
 ## Team
 

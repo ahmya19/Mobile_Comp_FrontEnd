@@ -40,7 +40,7 @@ The first three historical phone runs used a different timing method and photo s
 
 ## Failed observations and external deadline
 
-For the next background investigation, use the ordinary-app external observer in [BACKGROUND_SYNC_INVESTIGATION.md](../test-reports/BACKGROUND_SYNC_INVESTIGATION.md). It avoids instrumentation and changes no app/radio state. Its host polling endpoints and uncertainty differ from this runner's app-callback/local-acknowledgement measurements; do not pool them.
+For the next background investigation, use the ordinary-app external observer in [BACKGROUND_SYNC_INVESTIGATION.md](../qa/reports/background-sync-investigation.md). It avoids instrumentation and changes no app/radio state. Its host polling endpoints and uncertainty differ from this runner's app-callback/local-acknowledgement measurements; do not pool them.
 
 A suspended device process cannot enforce its own timeout. After the run-8 stall, the host runner gained an independent 330-second deadline for observe and a 90-second deadline for other phases. It captures stdout/stderr without echoing credentials, ends only its own waiting adb client and force-stops only PinPoint on timeout. Queue/evidence files are not cleared. The host process/output/deadline logic was checked locally, including a deliberately delayed child process; this new watchdog was not deliberately triggered on the real phone.
 

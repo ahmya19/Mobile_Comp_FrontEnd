@@ -34,7 +34,7 @@ if($Install) {
 # Reserved control files in the isolated test app; no business data or shared phone files.
 & $taskAdb -s $EmulatorSerial shell 'run-as com.example.pinpoint rm -f files/cp14-notification-stage.json files/cp14-notification-oracle.json'
 if($LASTEXITCODE -ne 0){throw 'Could not prepare emulator test controls.'}
-$taskArguments=@('am','instrument','-w','-r','-e','class','com.example.pinpoint.HostedNotificationPagingTest',
+$taskArguments=@('am','instrument','-w','-r','-e','class','com.example.pinpoint.data.repository.HostedNotificationPagingTest',
     '-e','allowHostedNotificationChecks','true','-e','fixture_prefix',$FixturePrefix,
     '-e','fixture_report',$FixtureReportId.ToString(),'-e','citizen_uid',$taskAccounts.citizen.uid,
     '-e','citizen_email',$taskAccounts.citizen.email,'-e','citizen_password',$taskAccounts.citizen.password,

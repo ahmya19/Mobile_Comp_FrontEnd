@@ -21,7 +21,7 @@ To remove them: delete the two users in the Supabase dashboard (Authentication >
 - `workflow_hosted_regression.py` now **refuses any credentials file without `"fixture": true`**, refuses to start if either fixture identity already has a device registration (so no other device can receive the push), waits for the fixture's push outbox rows to be delivered before deleting anything (it never races the dispatcher), and afterwards removes only the two fixture identities' registrations (guarded SQL that re-checks the fixture label).
 - Never embed these credentials in the APK or Git; hand them over privately.
 
-The real-FCM probe now uses the same citizen reporter/recipient and distinct REST official pair; see [CP-43](../test-reports/FIXTURE_PAIR_FCM_VALIDATION.md) for exact active-notification/tap correlation, actual lifecycle destruction and guarded cleanup. Outbox completion alone is server dispatch state, not device receipt; queued FCM messages can arrive later. Keep the earlier sequential UI workflow evidence separate from this stricter push matrix.
+The real-FCM probe now uses the same citizen reporter/recipient and distinct REST official pair; see [CP-43](../qa/reports/fixture-pair-fcm-validation.md) for exact active-notification/tap correlation, actual lifecycle destruction and guarded cleanup. Outbox completion alone is server dispatch state, not device receipt; queued FCM messages can arrive later. Keep the earlier sequential UI workflow evidence separate from this stricter push matrix.
 
 ## Verified run (hosted, emulator `emulator-5556`)
 

@@ -110,7 +110,7 @@ class Probe:
         return m.group(1) if m else None
 
     def instrument(self, phase):
-        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', 'com.example.pinpoint.PushRecipientSetupTest', '-e', 'phase', phase]
+        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', 'com.example.pinpoint.push.PushRecipientSetupTest', '-e', 'phase', phase]
         if phase == 'signin': cmd += ['-e', 'email', self.recipient['email'], '-e', 'password', self.recipient['password']]
         cmd += [f'{PKG}.test/androidx.test.runner.AndroidJUnitRunner']
         out = adb(self.s, 'shell', ' '.join(shell_quote(c) for c in cmd))
@@ -127,7 +127,7 @@ class Probe:
             while now() < end and not self.devices(self.uid): time.sleep(2)
 
     def readiness(self):
-        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', 'com.example.pinpoint.PushReadinessTest',
+        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', 'com.example.pinpoint.push.PushReadinessTest',
                '-e', 'push_readiness', 'true', '-e', 'expected_user', self.uid,
                f'{PKG}.test/androidx.test.runner.AndroidJUnitRunner']
         out = adb(self.s, 'shell', ' '.join(shell_quote(c) for c in cmd))

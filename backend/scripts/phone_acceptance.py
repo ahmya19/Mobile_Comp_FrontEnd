@@ -61,7 +61,7 @@ class Phone:
         return False
 
     def instrument(self, phase, **extra):
-        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', f'{PKG}.PhoneAcceptanceTest', '-e', 'phase', phase]
+        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', f'{PKG}.sync.PhoneAcceptanceTest', '-e', 'phase', phase]
         for k, v in extra.items(): cmd += ['-e', k, str(v)]
         out = self.adb('shell', ' '.join(shell_quote(str(c)) for c in cmd + [RUNNER]), timeout=420)
         return 'OK (1 test)' in out, out

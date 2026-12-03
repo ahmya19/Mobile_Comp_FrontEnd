@@ -45,7 +45,7 @@ def main():
     token = None; rid = None; path = None; result = {}
     sessions = safety.SessionRegistry(call); exit_code = [1]
     try:
-        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', 'com.example.pinpoint.PhonePickerHostedTest#pickedPhotoIsSubmittedToTheLiveBackend',
+        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', 'com.example.pinpoint.sync.PhonePickerHostedTest#pickedPhotoIsSubmittedToTheLiveBackend',
                '-e', 'marker', marker, f'{PKG}.test/androidx.test.runner.AndroidJUnitRunner']
         out = subprocess.run([ADB, '-s', a.serial, 'shell', ' '.join(shell_quote(c) for c in cmd)], capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
         result['instrumentation_ok'] = 'OK (1 test)' in out

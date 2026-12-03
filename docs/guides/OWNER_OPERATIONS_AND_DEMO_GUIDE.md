@@ -66,7 +66,7 @@ The `sms-report` Edge Function is deployed and **fail-closed** until all three E
 - **Database backups & fresh restore:**
   - Free-tier projects do not include automated point-in-time recovery. Before major changes or the defense, export critical tables with `pg_dump` or dashboard CSV exports into a private encrypted folder.
   - **NEVER run bare `npx supabase db push` against production `jaysxjjdvaitgrbqjlhe`** (hosted migration timestamps differ from repo filenames; see `docs/guides/APPROVED_POLICY_DEPLOYMENT.md`).
-  - For a clean fresh restore on a confirmed-$0 disposable Free project, use `backend/scripts/fresh_restore_harness.py` (see `docs/test-reports/ABANDONED_UPLOAD_CLEANUP_AND_DEMOS.md`).
+  - For a clean fresh restore on a confirmed-$0 disposable Free project, use `backend/scripts/fresh_restore_harness.py` (see `docs/qa/reports/abandoned-upload-cleanup-and-demos.md`).
 
 ## 5. Android OEM background-sync setup (TECNO / aggressive battery managers)
 

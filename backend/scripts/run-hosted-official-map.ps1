@@ -47,7 +47,7 @@ if(($taskDeviceOracle | ConvertFrom-Json | ConvertTo-Json -Compress -Depth 20) -
 $taskStale=(& $taskAdb -s $EmulatorSerial shell 'run-as com.example.pinpoint ls files/official-map-result.json 2>&1') -join ' '
 if($taskStale -notmatch 'No such file'){throw 'A stale official-map result file remains on the emulator.'}
 & $taskAdb -s $EmulatorSerial shell rm -f /data/local/tmp/pinpoint-official-map-oracle.json
-$taskArguments=@('am','instrument','-w','-r','-e','class','com.example.pinpoint.HostedOfficialMapTest',
+$taskArguments=@('am','instrument','-w','-r','-e','class','com.example.pinpoint.ui.map.HostedOfficialMapTest',
     '-e','allowOfficialMapChecks','true','-e','official_email',$taskAccounts.official.email,
     '-e','official_password',$taskAccounts.official.password,
     'com.example.pinpoint.test/androidx.test.runner.AndroidJUnitRunner')

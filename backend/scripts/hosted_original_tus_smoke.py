@@ -149,7 +149,7 @@ def main(argv=None):
 
         cmd = [
             'am', 'instrument', '-w', '-r',
-            '-e', 'class', 'com.example.pinpoint.HostedOriginalTusSmokeTest#realWifiTusUploadInterruptResumeAndVerifyHash',
+            '-e', 'class', 'com.example.pinpoint.sync.HostedOriginalTusSmokeTest#realWifiTusUploadInterruptResumeAndVerifyHash',
             '-e', 'allowHostedOriginalTusSmoke', 'true',
             '-e', 'fixture_email', creds['citizen']['email'],
             '-e', 'fixture_password', creds['citizen']['password'],

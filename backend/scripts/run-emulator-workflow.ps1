@@ -32,7 +32,7 @@ if($Install) {
 $taskPhases=if($Phase -eq 'full'){@('citizen','official','review')}else{@($Phase)}
 foreach($taskPhase in $taskPhases) {
     Write-Output "CP-16 phase: $taskPhase"
-    $taskArguments=@('am','instrument','-w','-r','-e','class','com.example.pinpoint.WorkflowRehearsalTest','-e','phase',$taskPhase)
+    $taskArguments=@('am','instrument','-w','-r','-e','class','com.example.pinpoint.sync.WorkflowRehearsalTest','-e','phase',$taskPhase)
     foreach($taskRole in @('citizen','official')) {
         $taskArguments+=@('-e',"${taskRole}_email",$taskCredentials.$taskRole.email,'-e',"${taskRole}_password",$taskCredentials.$taskRole.password)
     }
