@@ -168,7 +168,7 @@ class Device:
 
     def start_phase(self, phase, **extra):
         """Instrumentation blocks until it ends, and a SIGKILL ends it; run it in a thread and keep its output."""
-        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', f'{PKG}.LifecycleDriverTest', '-e', 'phase', phase]
+        cmd = ['am', 'instrument', '-w', '-r', '-e', 'class', f'{PKG}.sync.LifecycleDriverTest', '-e', 'phase', phase]
         for k, v in extra.items(): cmd += ['-e', k, str(v)]
         out = []
         t = threading.Thread(target=lambda: out.append(self.adb('shell', ' '.join(f"'{c}'" for c in cmd + [RUNNER]), timeout=400)), daemon=True)

@@ -8,7 +8,7 @@ import { alice, bob, official, platformExtensions, readMigration, migrationFiles
  * Replays ALL fifteen supabase/migrations files, in order, from an empty database and checks the FINAL state
  * (several migrations are superseded later: 006 -> 008 dispatcher, 006 finish_push, 009 claim_push_batch).
  * The shared harness (tests/support/replay.mjs) documents what the platform stubs do and do not prove.
- * This is NOT a fresh hosted restore. See docs/test-reports/MIGRATION_REPLAY_VALIDATION.md.
+ * This is NOT a fresh hosted restore. See docs/qa/reports/migration-replay-validation.md.
  */
 let db;
 let files;

@@ -29,7 +29,7 @@ if($Phase -eq 'restart'){
     if($LASTEXITCODE -ne 0){throw 'PinPoint force-stop failed.'}
 }
 $taskTestPhase=if($Phase -eq 'restart'){'inspect'}else{$Phase}
-$taskArguments=@('am','instrument','-w','-r','-e','class','com.example.pinpoint.PhoneOfflineTrialTest',
+$taskArguments=@('am','instrument','-w','-r','-e','class','com.example.pinpoint.sync.PhoneOfflineTrialTest',
     '-e','cp25_phase',$taskTestPhase,'-e','owner_id',$taskCredentials.citizen.uid,'-e','run',"$Run",'-e','transport',$Transport)
 if($KeepAppVisible){$taskArguments+=@('-e','keep_visible','true')}
 if($Phase -eq 'setup'){

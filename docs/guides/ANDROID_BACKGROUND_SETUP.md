@@ -22,7 +22,7 @@ Use a demo citizen and a uniquely labeled synthetic photo report, without person
 
 Compare the stable report UUID, one server row, downloaded/decoded compressed-photo hash and local Synced acknowledgement. Record availability and validation endpoints separately. Host polling times are not exact reconnect-to-app-acknowledgement latency; subsecond validation intervals can be dominated by sampling.
 
-The observed comparisons and remaining limits are in [BACKGROUND_SYNC_INVESTIGATION.md](../test-reports/BACKGROUND_SYNC_INVESTIGATION.md). The established WorkManager scheduler remains in the delivered app. An Android user-initiated transfer experiment also stalled under the OEM restriction and was removed after comparison; it is not an additional runtime requirement.
+The observed comparisons and remaining limits are in [BACKGROUND_SYNC_INVESTIGATION.md](../qa/reports/background-sync-investigation.md). The established WorkManager scheduler remains in the delivered app. An Android user-initiated transfer experiment also stalled under the OEM restriction and was removed after comparison; it is not an additional runtime requirement.
 
 These USB-powered, single-phone Wi-Fi checks do not certify other vendors, unplugged/overnight Doze, carrier reconnection, reboot, simultaneous phones or the proposal's statistical targets. Keep CP-25's remaining measurements explicit.
 
